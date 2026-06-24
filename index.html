@@ -1,1 +1,228 @@
-<h1>Hello World!!</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doron Stein | Technical Portfolio & Engineering Leader</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --border: #334155;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            padding: 4rem 0 2rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 0 0 0.5rem 0;
+            color: var(--text-main);
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            color: var(--accent);
+            margin: 0 0 1.5rem 0;
+            font-weight: 500;
+        }
+
+        .bio {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 700px;
+            margin: 0;
+        }
+
+        section {
+            padding: 3rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h2 {
+            font-size: 1.75rem;
+            margin-top: 0;
+            margin-bottom: 2rem;
+            color: var(--text-main);
+            display: inline-block;
+            border-bottom: 2px solid var(--accent);
+            padding-bottom: 0.25rem;
+        }
+
+        /* Core Expertise & Skills Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent);
+        }
+
+        .card h3 {
+            margin-top: 0;
+            color: var(--text-main);
+            font-size: 1.2rem;
+        }
+
+        .card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 0;
+        }
+
+        /* Tech Badges */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tag {
+            background-color: #0f172a;
+            color: var(--accent);
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-family: monospace;
+            border: 1px solid var(--border);
+        }
+
+        /* Contact/Footer Links */
+        .links {
+            display: flex;
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .links a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px dashed var(--accent);
+            padding-bottom: 2px;
+        }
+
+        .links a:hover {
+            color: var(--accent);
+            border-bottom-style: solid;
+        }
+
+        footer {
+            padding: 2rem 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Doron Stein</h1>
+            <div class="subtitle">Engineering Leader & Algorithmic Specialist</div>
+            <p class="bio">
+                Passionate about bridging complex hardware infrastructure with robust software automation. Specializing in data pipelines, workflow optimization, and scalable productivity systems that accelerate engineering lifecycles.
+            </p>
+            <div class="links">
+                <a href="https://github.com/dostein" target="_blank">GitHub</a>
+                <a href="#projects">Featured Projects</a>
+                <a href="#expertise">Core Expertise</a>
+            </div>
+        </header>
+
+        <!-- Featured Projects Section -->
+        <section id="projects">
+            <h2>Featured Projects</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Power Analysis Scripting & Automation (PASTA)</h3>
+                    <p>An advanced, automated software toolchain designed to ingest, process, and optimize critical engineering power metrics. Engineered for peak data pipeline reliability across multiple version releases.</p>
+                    <div class="tags">
+                        <span class="tag">Automation</span>
+                        <span class="tag">Data Pipelines</span>
+                        <span class="tag">Python</span>
+                    </div>
+                </div>
+                <div class="card">
+                    <h3>AI Prompt Framework Integration</h3>
+                    <p>Designed a centralized, version-controlled repository system to aggregate, optimize, and safely scale AI agent prompt deployment across engineering and development squads.</p>
+                    <div class="tags">
+                        <span class="tag">AI Prompt Engineering</span>
+                        <span class="tag">Frameworks</span>
+                        <span class="tag">Automation</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Core Expertise Section -->
+        <section id="expertise">
+            <h2>Technical & Leadership Core</h2>
+            <div class="grid">
+                <div class="card">
+                    <h3>Workflow & Pipeline Automation</h3>
+                    <p>Designing seamless n8n automation architecture, system-level scripting, and local environment deployment utilities to strip out friction from repetitive developer workflows.</p>
+                </div>
+                <div class="card">
+                    <h3>Engineering Mentorship</h3>
+                    <p>Proven track record of scaling engineering groups by mentoring technical specialists on CAD layout flows, algorithmic processes, and modern AI integration strategies.</p>
+                </div>
+                <div class="card">
+                    <h3>Environment & Tools Development</h3>
+                    <p>Building specialized command-line utilities, text-terminal duplication architectures, and cross-platform automation scripts to maintain development environment consistency.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section id="skills">
+            <h2>Toolkit & Ecosystem</h2>
+            <div class="tags" style="gap: 0.75rem;">
+                <span class="tag" style="font-size: 1rem; padding: 0.5rem 1rem;">n8n Pipeline Automation</span>
+                <span class="tag" style="font-size: 1rem; padding: 0.5rem 1rem;">VS Code & Copilot Integration</span>
+                <span class="tag" style="font-size: 1rem; padding: 0.5rem 1rem;">Linux Terminals / Bash Scripting</span>
+                <span class="tag" style="font-size: 1rem; padding: 0.5rem 1rem;">Analog CAD Flows & Enabling</span>
+                <span class="tag" style="font-size: 1rem; padding: 0.5rem 1rem;">Python & Scripting Frameworks</span>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Doron Stein. Hosted on GitHub Pages.</p>
+        </footer>
+    </div>
+
+</body>
+</html>
