@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doron Stein | Technical Portfolio & Engineering Leader</title>
+    <title>Doron Stein | Engineering & Financial Analytics</title>
     <style>
         :root {
             --bg-color: #0f172a;
@@ -12,10 +12,12 @@
             --text-muted: #94a3b8;
             --accent: #38bdf8;
             --border: #334155;
+            --success: #22c55e;
+            --danger: #ef4444;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-main);
             line-height: 1.6;
@@ -34,117 +36,62 @@
             border-bottom: 1px solid var(--border);
         }
 
-        h1 {
-            font-size: 2.5rem;
-            margin: 0 0 0.5rem 0;
-            color: var(--text-main);
-        }
+        h1 { font-size: 2.5rem; margin: 0 0 0.5rem 0; }
+        .subtitle { font-size: 1.25rem; color: var(--accent); margin: 0 0 1.5rem 0; font-weight: 500; }
+        
+        section { padding: 3rem 0; border-bottom: 1px solid var(--border); }
+        h2 { font-size: 1.75rem; margin-top: 0; margin-bottom: 2rem; display: inline-block; border-bottom: 2px solid var(--accent); padding-bottom: 0.25rem; }
 
-        .subtitle {
-            font-size: 1.25rem;
-            color: var(--accent);
-            margin: 0 0 1.5rem 0;
-            font-weight: 500;
-        }
-
-        .bio {
-            font-size: 1.1rem;
-            color: var(--text-muted);
-            max-width: 700px;
-            margin: 0;
-        }
-
-        section {
-            padding: 3rem 0;
-            border-bottom: 1px solid var(--border);
-        }
-
-        h2 {
-            font-size: 1.75rem;
-            margin-top: 0;
-            margin-bottom: 2rem;
-            color: var(--text-main);
-            display: inline-block;
-            border-bottom: 2px solid var(--accent);
-            padding-bottom: 0.25rem;
-        }
-
-        /* Core Expertise & Skills Grid */
-        .grid {
+        /* Calculator UI layout */
+        .calc-container {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border);
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            background: var(--card-bg);
+            padding: 2rem;
             border-radius: 8px;
-            padding: 1.5rem;
-            transition: transform 0.2s ease, border-color 0.2s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-2px);
-            border-color: var(--accent);
-        }
-
-        .card h3 {
-            margin-top: 0;
-            color: var(--text-main);
-            font-size: 1.2rem;
-        }
-
-        .card p {
-            color: var(--text-muted);
-            font-size: 0.95rem;
-            margin-bottom: 0;
-        }
-
-        /* Tech Badges */
-        .tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-top: 1rem;
-        }
-
-        .tag {
-            background-color: #0f172a;
-            color: var(--accent);
-            padding: 0.25rem 0.75rem;
-            border-radius: 4px;
-            font-size: 0.85rem;
-            font-family: monospace;
             border: 1px solid var(--border);
         }
 
-        /* Contact/Footer Links */
-        .links {
-            display: flex;
-            gap: 1.5rem;
-            margin-top: 2rem;
-        }
-
-        .links a {
+        .input-group { margin-bottom: 1.25rem; }
+        label { display: block; margin-bottom: 0.5rem; color: var(--text-muted); font-size: 0.9rem; }
+        input[type="number"], range { width: 100%; box-sizing: border-box; }
+        input[type="number"] {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
             color: var(--text-main);
-            text-decoration: none;
-            font-weight: 500;
-            border-bottom: 1px dashed var(--accent);
-            padding-bottom: 2px;
+            padding: 0.75rem;
+            border-radius: 4px;
+            font-size: 1rem;
         }
+        input:focus { border-color: var(--accent); outline: none; }
+        
+        .slider-label { display: flex; justify-content: space-between; }
 
-        .links a:hover {
-            color: var(--accent);
-            border-bottom-style: solid;
-        }
-
-        footer {
-            padding: 2rem 0;
+        .result-panel {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
             text-align: center;
-            color: var(--text-muted);
-            font-size: 0.9rem;
         }
+
+        .status-badge {
+            font-size: 1.5rem;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            margin: 1rem 0;
+            display: inline-block;
+        }
+        .underpriced { background: rgba(34, 197, 94, 0.15); color: var(--success); border: 1px solid var(--success); }
+        .overpriced { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
+
+        .value-display { font-size: 2.5rem; font-weight: bold; margin: 0.5rem 0; color: var(--text-main); }
+        footer { padding: 2rem 0; text-align: center; color: var(--text-muted); font-size: 0.9rem; }
     </style>
 </head>
 <body>
@@ -152,77 +99,113 @@
     <div class="container">
         <header>
             <h1>Doron Stein</h1>
-            <div class="subtitle">Engineering Leader & Algorithmic Specialist</div>
-            <p class="bio">
-                Passionate about bridging complex hardware infrastructure with robust software automation. Specializing in data pipelines, workflow optimization, and scalable productivity systems that accelerate engineering lifecycles.
-            </p>
-            <div class="links">
-                <a href="https://github.com/dostein" target="_blank">GitHub</a>
-                <a href="#projects">Featured Projects</a>
-                <a href="#expertise">Core Expertise</a>
-            </div>
+            <div class="subtitle">Engineering Leader & Analytics Architect</div>
+            <p style="color: var(--text-muted);">Combining automated software tools with financial engineering dashboards.</p>
         </header>
 
-        <!-- Featured Projects Section -->
-        <section id="projects">
-            <h2>Featured Projects</h2>
-            <div class="grid">
-                <div class="card">
-                    <h3>Power Analysis Scripting & Automation (PASTA)</h3>
-                    <p>An advanced, automated software toolchain designed to ingest, process, and optimize critical engineering power metrics. Engineered for peak data pipeline reliability across multiple version releases.</p>
-                    <div class="tags">
-                        <span class="tag">Automation</span>
-                        <span class="tag">Data Pipelines</span>
-                        <span class="tag">Python</span>
+        <!-- Stock Valuation Calculator Section -->
+        <section id="valuation-tool">
+            <h2>Interactive Valuation Engine</h2>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">
+                Input a stock's core financial values below. The engine uses a Discounted Graham Growth matrix to project intrinsic asset value against current market overhead.
+            </p>
+
+            <div class="calc-container">
+                <!-- Inputs Form -->
+                <div class="inputs-form">
+                    <div class="input-group">
+                        <label>Current Market Stock Price ($)</label>
+                        <input type="number" id="currentPrice" value="120" oninput="calculateValuation()">
+                    </div>
+                    <div class="input-group">
+                        <label>Earnings Per Share (EPS)</label>
+                        <input type="number" id="eps" value="5.50" step="0.1" oninput="calculateValuation()">
+                    </div>
+                    <div class="input-group">
+                        <div class="slider-label">
+                            <label>Expected Annual Growth Rate</label>
+                            <span id="growthVal" style="color: var(--accent)">8%</span>
+                        </div>
+                        <input type="range" id="growthRate" min="0" max="30" value="8" style="width:100%" oninput="updateSliders()">
+                    </div>
+                    <div class="input-group">
+                        <div class="slider-label">
+                            <label>Required Margin of Safety</label>
+                            <span id="marginVal" style="color: var(--accent)">20%</span>
+                        </div>
+                        <input type="range" id="marginOfSafety" min="0" max="50" value="20" style="width:100%" oninput="updateSliders()">
                     </div>
                 </div>
-                <div class="card">
-                    <h3>AI Prompt Framework Integration</h3>
-                    <p>Designed a centralized, version-controlled repository system to aggregate, optimize, and safely scale AI agent prompt deployment across engineering and development squads.</p>
-                    <div class="tags">
-                        <span class="tag">AI Prompt Engineering</span>
-                        <span class="tag">Frameworks</span>
-                        <span class="tag">Automation</span>
-                    </div>
-                </div>
-            </div>
-        </section>
 
-        <!-- Core Expertise Section -->
-        <section id="expertise">
-            <h2>Technical & Leadership Core</h2>
-            <div class="grid">
-                <div class="card">
-                    <h3>Workflow & Pipeline Automation</h3>
-                    <p>Designing seamless n8n automation architecture, system-level scripting, and local environment deployment utilities to strip out friction from repetitive developer workflows.</p>
+                <!-- Live Results Output -->
+                <div class="result-panel">
+                    <label>Calculated Intrinsic Value</label>
+                    <div class="value-display" id="intrinsicDisplay">$0.00</div>
+                    
+                    <label>Target Buy Price (With Margin)</label>
+                    <div id="targetDisplay" style="font-size: 1.25rem; font-weight: 600; margin-bottom: 1rem;">$0.00</div>
+                    
+                    <div id="statusBadge" class="status-badge">Calculating...</div>
+                    <p id="analysisText" style="color: var(--text-muted); font-size: 0.9rem; margin: 0;"></p>
                 </div>
-                <div class="card">
-                    <h3>Engineering Mentorship</h3>
-                    <p>Proven track record of scaling engineering groups by mentoring technical specialists on CAD layout flows, algorithmic processes, and modern AI integration strategies.</p>
-                </div>
-                <div class="card">
-                    <h3>Environment & Tools Development</h3>
-                    <p>Building specialized command-line utilities, text-terminal duplication architectures, and cross-platform automation scripts to maintain development environment consistency.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- Skills Section -->
-        <section id="skills">
-            <h2>Toolkit & Ecosystem</h2>
-            <div class="tags" style="gap: 0.75rem;">
-                <span class="tag" style="font-size: 1rem; padding: 0.5rem 1rem;">n8n Pipeline Automation</span>
-                <span class="tag" style="font-size: 1rem; padding: 0.5rem 1rem;">VS Code & Copilot Integration</span>
-                <span class="tag" style="font-size: 1rem; padding: 0.5rem 1rem;">Linux Terminals / Bash Scripting</span>
-                <span class="tag" style="font-size: 1rem; padding: 0.5rem 1rem;">Analog CAD Flows & Enabling</span>
-                <span class="tag" style="font-size: 1rem; padding: 0.5rem 1rem;">Python & Scripting Frameworks</span>
             </div>
         </section>
 
         <footer>
-            <p>&copy; 2026 Doron Stein. Hosted on GitHub Pages.</p>
+            <p>&copy; 2026 Doron Stein. Hosted on GitHub Pages. Note: Educational analytics tool, not formal financial advice.</p>
         </footer>
     </div>
 
+    <script>
+        function updateSliders() {
+            document.getElementById('growthVal').innerText = document.getElementById('growthRate').value + '%';
+            document.getElementById('marginVal').innerText = document.getElementById('marginOfSafety').value + '%';
+            calculateValuation();
+        }
+
+        function calculateValuation() {
+            // Get values from inputs
+            const currentPrice = parseFloat(document.getElementById('currentPrice').value) || 0;
+            const eps = parseFloat(document.getElementById('eps').value) || 0;
+            const growthRate = parseFloat(document.getElementById('growthRate').value) || 0;
+            const marginOfSafety = parseFloat(document.getElementById('marginOfSafety').value) || 0;
+
+            // Apply a standardized valuation formula based on modern Graham valuation adjustments
+            // Intrinsic Value = EPS * (8.5 + 2 * Growth Rate)
+            let intrinsicValue = eps * (8.5 + (2 * growthRate));
+            if (intrinsicValue < 0) intrinsicValue = 0;
+
+            // Calculate Target Price adjusted for Margin of Safety
+            const targetBuyPrice = intrinsicValue * (1 - (marginOfSafety / 100));
+
+            // Update UI Displays
+            document.getElementById('intrinsicDisplay').innerText = '$' + intrinsicValue.toFixed(2);
+            document.getElementById('targetDisplay').innerText = '$' + targetBuyPrice.toFixed(2);
+
+            const badge = document.getElementById('statusBadge');
+            const analysis = document.getElementById('analysisText');
+
+            if (currentPrice <= 0 || eps <= 0) {
+                badge.className = "status-badge";
+                badge.innerText = "Awaiting Valid Inputs";
+                analysis.innerText = "Please input an EPS and Current Price greater than zero.";
+                return;
+            }
+
+            if (currentPrice <= targetBuyPrice) {
+                badge.className = "status-badge underpriced";
+                badge.innerText = "UNDERPRICED (Buy Signal)";
+                const gap = ((targetBuyPrice - currentPrice) / currentPrice * 100).toFixed(0);
+                analysis.innerText = `This stock is trading at a ${gap}% discount relative to your calculated safety target.`;
+            } else {
+                badge.className = "status-badge overpriced";
+                badge.innerText = "OVERPRICED / FAIR VALUE";
+                analysis.innerText = "The current market price exceeds the target entry point dictated by your Margin of Safety.";
+            }
+        }
+
+        // Initialize calculations on load
+        calculateValuation();
+    </script>
 </body>
 </html>
