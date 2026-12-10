@@ -1,0 +1,1730 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#1b2623" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Carros de Foc" />
+<meta name="description" content="Bilingual (English / Hebrew) offline mobile trail companion for Carros de Foc with 9 real GPX tracks, 13 photo-spot waypoints, elevation profiles, pace calculator, 6-guest refuge tracker, and gear matrix." />
+<link rel="manifest" href="./manifest.json" />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d95b26'/%3E%3Cpath d='M16 48 28 20l10 16 7-9 7 21H16z' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E" />
+<title>Carros de Foc · Offline Trail &amp; Photo Companion</title>
+<style>
+  html[data-standalone="light"] {
+    --background: #f4f1ea;
+    --content: #f4f1ea;
+    --card: #ffffff;
+    --sidebar: #ece7dc;
+    --border: #ddd7ca;
+    --card-border: #dfd9cc;
+    --foreground: #18221e;
+    --muted-foreground: #58655e;
+    --primary: #d95b26;
+    --primary-foreground: #ffffff;
+    --secondary: #e7e2d7;
+    --secondary-foreground: #1d2a25;
+    --success: #1f7a53;
+    --warning: #c27803;
+    --error: #c83232;
+    --link: #0e7490;
+  }
+  html[data-standalone="dark"] {
+    --background: #101614;
+    --content: #101614;
+    --card: #18211e;
+    --sidebar: #141c19;
+    --border: #283530;
+    --card-border: #26322d;
+    --foreground: #edf2ef;
+    --muted-foreground: #95a69d;
+    --primary: #ef733d;
+    --primary-foreground: #ffffff;
+    --secondary: #222e2a;
+    --secondary-foreground: #e2eae5;
+    --success: #34b37a;
+    --warning: #e5a028;
+    --error: #e65757;
+    --link: #38bdf8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px; line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; direction: ltr; unicode-bidi: isolate; }
+
+  .app-shell { max-width: 960px; margin: 0 auto; min-height: 100vh; padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px)); }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: color-mix(in srgb, var(--background) 88%, transparent);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--card-border);
+    padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; overflow: hidden; }
+  .brand-mark {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #d95b26 0%, #b33f14 100%);
+    color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(217, 91, 38, 0.28);
+  }
+  .brand-text { min-width: 0; flex: 1 1 auto; overflow: hidden; }
+  .brand-text h1 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-sub { font-size: 12px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .offline-badge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600;
+    padding: 4px 8px; border-radius: 999px;
+    background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success);
+    border: 1px solid color-mix(in srgb, var(--success) 28%, transparent);
+  }
+  .offline-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .lang-btn {
+    height: 32px; padding: 0 10px; border-radius: 10px;
+    border: 1px solid var(--card-border); background: var(--card); color: var(--foreground);
+    font-size: 12px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .lang-btn:active { transform: scale(0.94); }
+  .icon-btn {
+    width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--card-border);
+    background: var(--card); color: var(--foreground);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .icon-btn:active { transform: scale(0.94); }
+  @media (max-width: 420px) {
+    .offline-text { display: none; }
+  }
+
+  .desktop-nav { display: none; gap: 6px; padding: 10px 16px 0; }
+  @media (min-width: 760px) {
+    .desktop-nav { display: flex; }
+    .bottom-nav { display: none !important; }
+    .app-shell { padding-bottom: 32px; }
+  }
+  .dnav-btn {
+    border: 1px solid var(--card-border); background: var(--card); color: var(--muted-foreground);
+    font-size: 13px; font-weight: 600; padding: 8px 14px; border-radius: 10px; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px; transition: all 0.15s ease;
+  }
+  .dnav-btn.active { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+
+  .bottom-nav {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: color-mix(in srgb, var(--card) 94%, transparent);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--card-border);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px;
+  }
+  .bnav-btn {
+    border: none; background: transparent; color: var(--muted-foreground);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    padding: 6px 2px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; min-height: 48px;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+  .bnav-btn.active { color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+
+  .view { display: none; padding: 14px 16px; animation: fadeIn 0.18s ease-out; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 14px; margin-bottom: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+  .two-col { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 760px) {
+    .two-col { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+    .two-col-even { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  }
+  .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .section-title { font-size: 14px; font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+  .muted { color: var(--muted-foreground); }
+  .small { font-size: 12px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat-tile { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 10px 8px; text-align: center; }
+  .stat-val { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+  .stat-lbl { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; }
+  @media (max-width: 420px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .day-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+  .day-strip::-webkit-scrollbar { display: none; }
+  .day-pill {
+    flex: 0 0 auto; border: 1px solid var(--card-border); background: var(--card); color: var(--foreground);
+    border-radius: 12px; padding: 8px 12px; cursor: pointer; text-align: start; min-width: 86px; transition: all 0.15s ease;
+  }
+  .day-pill.active { background: #d95b26; border-color: #d95b26; color: #ffffff; box-shadow: 0 3px 10px rgba(217, 91, 38, 0.25); }
+  .day-pill .dp-top { font-size: 12px; font-weight: 700; opacity: 0.92; }
+  .day-pill .dp-sub { font-size: 12px; opacity: 0.78; white-space: nowrap; }
+
+  .variant-bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--secondary); padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+  .var-btn {
+    border: none; background: transparent; color: var(--muted-foreground); padding: 8px 10px; border-radius: 9px;
+    font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; line-height: 1.25; transition: all 0.15s ease;
+  }
+  .var-btn.active { background: var(--card); color: var(--foreground); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+
+  .canvas-wrap {
+    position: relative; width: 100%; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--card-border); background: color-mix(in srgb, var(--background) 60%, var(--card)); touch-action: none;
+    direction: ltr;
+  }
+  canvas { display: block; width: 100%; }
+  .map-overlay-btns { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
+  .map-chip {
+    border: 1px solid var(--card-border); background: color-mix(in srgb, var(--card) 92%, transparent);
+    backdrop-filter: blur(8px); color: var(--foreground); font-size: 12px; font-weight: 600;
+    padding: 5px 10px; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+  }
+  .map-chip.active { background: #d95b26; color: #fff; border-color: #d95b26; }
+  .map-chip.photo-on { background: #b45309; color: #fff; border-color: #b45309; }
+  .scrub-hud { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: var(--secondary); font-size: 12px; }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .b-green { background: color-mix(in srgb, var(--success) 16%, transparent); color: var(--success); }
+  .b-red { background: color-mix(in srgb, var(--error) 16%, transparent); color: var(--error); }
+  .b-amber { background: color-mix(in srgb, var(--warning) 18%, transparent); color: var(--warning); }
+  .b-blue { background: color-mix(in srgb, var(--link) 16%, transparent); color: var(--link); }
+  .b-muted { background: var(--secondary); color: var(--muted-foreground); }
+  .b-orange { background: color-mix(in srgb, #d95b26 16%, transparent); color: #d95b26; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 1px solid var(--card-border); background: var(--card); color: var(--foreground);
+    font-size: 13px; font-weight: 600; padding: 9px 14px; border-radius: 10px; cursor: pointer;
+    text-decoration: none; transition: transform 0.1s ease, background 0.15s ease;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: #d95b26; border-color: #d95b26; color: #fff; }
+  .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+  .btn-full { width: 100%; }
+
+  /* Photo Spot Cards */
+  .photo-card {
+    border: 1px solid var(--card-border); border-radius: 12px; padding: 11px; margin-bottom: 8px;
+    background: var(--background); cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .photo-card:last-child { margin-bottom: 0; }
+  .photo-card.selected {
+    border-color: #d97706;
+    background: color-mix(in srgb, #d97706 9%, var(--card));
+  }
+  .photo-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .photo-title { font-size: 13px; font-weight: 700; margin: 0; }
+  .photo-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; font-size: 12px; color: var(--muted-foreground); }
+  .shot-btn {
+    border: 1px solid var(--card-border); background: var(--card); color: var(--muted-foreground);
+    border-radius: 8px; padding: 3px 8px; font-size: 12px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  }
+  .shot-btn.done { background: var(--success); border-color: var(--success); color: #fff; }
+
+  .slider-row { margin-bottom: 12px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  input[type="range"] { width: 100%; accent-color: #d95b26; height: 6px; cursor: pointer; }
+
+  .refuge-card { border: 1px solid var(--card-border); border-radius: 14px; padding: 12px; margin-bottom: 10px; background: var(--card); }
+  .refuge-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .refuge-name { font-size: 15px; font-weight: 700; margin: 0; }
+  .status-cycle { cursor: pointer; border: none; user-select: none; }
+  .refuge-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; font-size: 12px; color: var(--muted-foreground); }
+  .refuge-note-input { width: 100%; margin-top: 8px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--card-border); background: var(--background); color: var(--foreground); font-size: 12px; }
+
+  .stamp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 420px) { .stamp-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stamp-box { border: 1.5px dashed var(--card-border); border-radius: 12px; padding: 10px 8px; text-align: center; cursor: pointer; transition: all 0.15s ease; background: var(--background); }
+  .stamp-box.stamped { border-style: solid; border-color: #d95b26; background: color-mix(in srgb, #d95b26 11%, var(--card)); }
+  .stamp-seal { font-size: 18px; margin-bottom: 3px; }
+
+  .chip-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; scrollbar-width: none; }
+  .chip-row::-webkit-scrollbar { display: none; }
+  .filter-chip { flex: 0 0 auto; border: 1px solid var(--card-border); background: var(--card); color: var(--muted-foreground); padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  .filter-chip.active { background: var(--foreground); color: var(--background); border-color: var(--foreground); }
+
+  .weight-bar-track { height: 10px; border-radius: 999px; background: var(--secondary); overflow: hidden; display: flex; margin: 8px 0; }
+  .wb-base { background: #d95b26; height: 100%; transition: width 0.25s ease; }
+  .wb-cons { background: #0e7490; height: 100%; transition: width 0.25s ease; }
+
+  .gear-item { display: flex; align-items: flex-start; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--card-border); }
+  .gear-item:last-child { border-bottom: none; }
+  .gear-check { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--muted-foreground); background: transparent; flex-shrink: 0; margin-top: 1px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+  .gear-check.checked { background: var(--success); border-color: var(--success); }
+  .gear-body { flex: 1; min-width: 0; }
+  .gear-title { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .gear-item.is-packed .gear-title { text-decoration: line-through; opacity: 0.62; }
+  .gear-note { font-size: 12px; color: var(--muted-foreground); margin-top: 2px; }
+  .gear-right { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+  .gram-btn { border: 1px solid var(--card-border); background: var(--background); color: var(--foreground); border-radius: 7px; padding: 2px 7px; font-size: 12px; cursor: pointer; }
+
+  .search-input, .text-input, .select-input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--card-border); background: var(--background); color: var(--foreground); font-size: 13px; }
+  .eta-row { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--card-border); }
+  .eta-row:last-child { border-bottom: none; }
+  .sos-box { border: 1px solid color-mix(in srgb, var(--error) 35%, var(--card-border)); background: color-mix(in srgb, var(--error) 6%, var(--card)); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .phrase-item { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--card-border); }
+  .phrase-item:last-child { border-bottom: none; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(16px);
+    background: var(--foreground); color: var(--background); padding: 9px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .map-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted-foreground); }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .mini-seg { display: inline-flex; background: var(--secondary); padding: 2px; border-radius: 8px; gap: 2px; }
+  .mini-seg button { border: none; background: transparent; color: var(--muted-foreground); font-size: 12px; font-weight: 600; padding: 4px 8px; border-radius: 6px; cursor: pointer; }
+  .mini-seg button.active { background: var(--card); color: var(--foreground); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+  .modal-card { width: 100%; max-width: 340px; background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 16px; box-shadow: 0 14px 40px rgba(0,0,0,0.3); }
+</style>
+</head>
+<body>
+<script>
+(function() {
+  var bg = getComputedStyle(document.documentElement).getPropertyValue('--background').trim();
+  if (!bg) {
+    var savedTheme = localStorage.getItem('cdf_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-standalone', savedTheme);
+  }
+})();
+</script>
+
+<div class="app-shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+      </div>
+      <div class="brand-text">
+        <h1 id="hdrTitle">Carros de Foc</h1>
+        <div class="brand-sub" id="hdrSub">Aigüestortes · Jul 29 – Aug 4, 2027 · 6 Guests</div>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span class="offline-badge" id="offlineBadge" title="All 9 GPX tracks stored offline">
+        <span class="offline-dot"></span><span class="offline-text" id="offlineBadgeTxt">9 GPX</span>
+      </span>
+      <button id="langToggleBtn" class="lang-btn" aria-label="Switch Language">עב</button>
+      <button id="themeToggleBtn" class="icon-btn" title="Toggle Light / Dorm Night Mode" aria-label="Toggle theme" style="display:none;">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <nav class="desktop-nav" aria-label="Primary navigation">
+    <button class="dnav-btn active" data-tab="route" data-i18n="nav_route_long">Route &amp; Map</button>
+    <button class="dnav-btn" data-tab="pace" data-i18n="nav_pace_long">Pace &amp; ETA</button>
+    <button class="dnav-btn" data-tab="refuges" data-i18n="nav_refuges_long">Refuges (6 Guests)</button>
+    <button class="dnav-btn" data-tab="gear" data-i18n="nav_gear_long">Gear &amp; Weight</button>
+    <button class="dnav-btn" data-tab="field" data-i18n="nav_field_long">Field &amp; SOS</button>
+  </nav>
+
+  <!-- VIEW 1: ROUTE & PHOTO SPOTS -->
+  <main id="view-route" class="view active">
+    <div class="stats-grid" id="loopSummaryStrip"></div>
+    <div class="day-strip" id="dayStrip"></div>
+    <div id="variantContainer"></div>
+
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title" id="mapHeading">Aigüestortes GPX Loop</h2>
+            <span class="small muted mono" id="mapCoordReadout">42.58°N, 0.96°E</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="mapCanvas" height="300"></canvas>
+            <div class="map-overlay-btns">
+              <button id="photoToggleBtn" class="map-chip photo-on" title="Toggle Photo Spots">📷</button>
+              <button id="zoomToggleBtn" class="map-chip">Focus</button>
+              <button id="gpsBtn" class="map-chip">GPS</button>
+            </div>
+          </div>
+          <div class="map-legend" id="mapLegend"></div>
+        </div>
+
+        <!-- Photo Spots Card -->
+        <div class="card">
+          <div class="section-head">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h2 class="section-title" id="photoSecTitle">📷 Photo Spots</h2>
+              <div class="mini-seg" id="photoScopeSeg">
+                <button class="active" data-pscope="day" id="btnPScopeDay">This Day</button>
+                <button data-pscope="all" id="btnPScopeAll">All 13</button>
+              </div>
+            </div>
+            <span class="badge b-amber mono" id="photoShotCount">0 / 13</span>
+          </div>
+          <div id="photoSpotsList"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="section-head">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <h2 class="section-title" data-i18n="ele_title">Elevation</h2>
+              <div class="mini-seg" id="eleModeSeg">
+                <button class="active" data-emode="day" data-i18n="ele_stage">Stage</button>
+                <button data-emode="loop" data-i18n="ele_loop">7-Day</button>
+              </div>
+            </div>
+            <span class="badge b-orange mono" id="stagePeakBadge">▲ 2,746m</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="eleCanvas" height="180"></canvas>
+          </div>
+          <div class="scrub-hud mono" id="scrubHud"></div>
+        </div>
+        <div class="card" id="stageBriefCard"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: PACE & ETA -->
+  <section id="view-pace" class="view">
+    <div class="two-col">
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="pace_title">Hiking Pace &amp; Load Settings</h2>
+          <button class="btn" style="padding:5px 10px; font-size:12px;" id="resetPaceBtn" data-i18n="reset">Reset</button>
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span data-i18n="pace_start">Morning Start Time</span><strong class="mono" id="lblStartTime">07:30</strong></div>
+          <input type="range" id="rngStart" min="360" max="600" step="15" value="450" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span data-i18n="pace_flat">Flat Walking Speed</span><strong class="mono" id="lblFlatSpeed">3.8 km/h</strong></div>
+          <input type="range" id="rngFlat" min="2.5" max="5.5" step="0.1" value="3.8" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span data-i18n="pace_climb">Alpine Climb Rate</span><strong class="mono" id="lblClimbRate">380 m/h</strong></div>
+          <input type="range" id="rngClimb" min="250" max="600" step="10" value="380" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span data-i18n="pace_desc">Descent Rate</span><strong class="mono" id="lblDescRate">500 m/h</strong></div>
+          <input type="range" id="rngDesc" min="350" max="750" step="10" value="500" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span data-i18n="pace_breaks">Breaks &amp; Photo Stops / Day</span><strong class="mono" id="lblBreaks">60 min</strong></div>
+          <input type="range" id="rngBreaks" min="0" max="150" step="10" value="60" />
+        </div>
+        <div class="slider-row" style="margin-bottom:0;">
+          <div class="slider-head"><span data-i18n="pace_pack">Pack Weight Load Factor</span><strong class="mono" id="lblPackLoad">Standard (8-10kg)</strong></div>
+          <div class="variant-bar" style="grid-template-columns:repeat(3,1fr); margin-top:6px; margin-bottom:0;" id="packFactorBar">
+            <button class="var-btn" data-factor="0.95" data-i18n="pack_light">Light (&lt;7kg)</button>
+            <button class="var-btn active" data-factor="1.05" data-i18n="pack_std">Std (8-10kg)</button>
+            <button class="var-btn" data-factor="1.18" data-i18n="pack_heavy">Heavy (11kg+)</button>
+          </div>
+        </div>
+        <p class="small muted" style="margin:10px 0 0;" id="paceFootnote"></p>
+      </div>
+      <div class="card">
+        <div class="section-head">
+          <h2 class="section-title" data-i18n="eta_title">7-Day ETA Timetable</h2>
+          <span class="badge b-blue mono" id="totalHoursBadge">0h</span>
+        </div>
+        <div id="etaTable"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: REFUGES -->
+  <section id="view-refuges" class="view">
+    <div class="two-col">
+      <div>
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" data-i18n="ref_title">6-Night Refuge Booking Tracker</h2>
+              <div class="small muted" data-i18n="ref_sub">Tap any status badge to update (Closed → Open → Booked → Paid)</div>
+            </div>
+            <span class="badge b-green mono" id="refugeProgressBadge">2/6 Open</span>
+          </div>
+          <div id="refugeList"></div>
+          <a href="https://carrosdefoc.refusonline.com/en/online-map-reservations" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-full" style="margin-top:6px;" data-i18n="ref_portal">
+            Open Carros de Foc Reservations Portal ↗
+          </a>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="bud_title">€ Cash &amp; Group Budget Calculator</h2>
+            <span class="badge b-amber" data-i18n="bud_cash_badge">Mostly Cash-Only</span>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; align-items:end;">
+            <label class="small muted" style="display:flex; flex-direction:column;">
+              <span data-i18n="bud_guests">Guests</span>
+              <input type="number" id="inpGuests" class="text-input mono" min="1" max="12" value="6" style="margin-top:4px;" />
+            </label>
+            <label class="small muted" style="display:flex; flex-direction:column;">
+              <span data-i18n="bud_rate">Nightly Rate (€)</span>
+              <input type="number" id="inpNightRate" class="text-input mono" min="40" max="110" value="68" style="margin-top:4px;" />
+            </label>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; align-items:end;">
+            <label class="small muted" style="display:flex; flex-direction:column;">
+              <span data-i18n="bud_extras">Daily Extras (€)</span>
+              <input type="number" id="inpExtras" class="text-input mono" min="0" max="50" value="16" style="margin-top:4px;" />
+            </label>
+            <label class="small muted" style="display:flex; flex-direction:column;">
+              <span data-i18n="bud_forfait">Forfait Card (€)</span>
+              <input type="number" id="inpForfait" class="text-input mono" min="0" max="80" value="40" style="margin-top:4px;" />
+            </label>
+          </div>
+          <div id="budgetReadout"></div>
+        </div>
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="stamp_title">Digital Forfait Stamp Card</h2>
+            <span class="small muted mono" id="stampCountLbl">0 / 8</span>
+          </div>
+          <p class="small muted" style="margin:0 0 10px;" data-i18n="stamp_sub">Tap each refuge as you collect its official ink stamp along the trail.</p>
+          <div class="stamp-grid" id="stampGrid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: GEAR -->
+  <section id="view-gear" class="view">
+    <div class="card">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" data-i18n="gear_title">Pack Weight &amp; Prep Status</h2>
+          <div class="small muted" data-i18n="gear_sub">Imported from your 75-item Carros de Foc gear matrix</div>
+        </div>
+        <span class="badge b-orange mono" id="packedCountBadge">0 / 75</span>
+      </div>
+      <div class="stats-grid" style="margin-bottom:8px;">
+        <div class="stat-tile"><div class="stat-val mono" id="wtBase">0.00 kg</div><div class="stat-lbl" data-i18n="wt_base">Base Pack</div></div>
+        <div class="stat-tile"><div class="stat-val mono" id="wtTotal">0.00 kg</div><div class="stat-lbl" data-i18n="wt_total">Pack + Food/2L</div></div>
+        <div class="stat-tile"><div class="stat-val mono" id="wtWorn">0.00 kg</div><div class="stat-lbl" data-i18n="wt_worn">Worn on Body</div></div>
+        <div class="stat-tile"><div class="stat-val mono" id="cntToBuy">0</div><div class="stat-lbl" data-i18n="wt_tobuy">To Buy Left</div></div>
+      </div>
+      <div class="weight-bar-track">
+        <div class="wb-base" id="wbBase" style="width:50%;"></div>
+        <div class="wb-cons" id="wbCons" style="width:20%;"></div>
+      </div>
+      <div class="small muted" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+        <span id="weightAdvice"></span>
+        <span data-i18n="gear_hint">Tap grams to edit · Tap status to cycle</span>
+      </div>
+    </div>
+    <div class="card">
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="search" id="gearSearch" class="search-input" />
+        <button class="btn btn-primary" id="toggleAddGearBtn" style="flex-shrink:0;" data-i18n="add_btn">+ Add</button>
+      </div>
+      <div id="addGearForm" style="display:none; padding:10px; border-radius:12px; background:var(--secondary); margin-bottom:10px;">
+        <div style="display:grid; grid-template-columns:1fr 90px; gap:8px; margin-bottom:8px;">
+          <input type="text" id="newGearName" class="text-input" />
+          <input type="number" id="newGearGrams" class="text-input mono" value="100" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr auto; gap:8px;">
+          <select id="newGearCat" class="select-input"></select>
+          <select id="newGearStatus" class="select-input"></select>
+          <button class="btn btn-primary" id="saveNewGearBtn" data-i18n="save">Save</button>
+        </div>
+      </div>
+      <div class="chip-row" id="gearStatusChips"></div>
+      <div class="chip-row" id="gearCatChips"></div>
+      <div id="gearList"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 5: FIELD & SOS -->
+  <section id="view-field" class="view">
+    <div class="two-col-even">
+      <div>
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="cd_title">Trek Countdown</h2>
+            <span class="badge b-orange" data-i18n="cd_date">Jul 29, 2027</span>
+          </div>
+          <div id="countdownDisplay" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;"></div>
+        </div>
+        <div class="sos-box">
+          <div class="section-head">
+            <h2 class="section-title" style="color:var(--error);" data-i18n="sos_title">Mountain SOS &amp; Live GPS Radar</h2>
+            <span class="badge b-red mono" data-i18n="sos_112">Spain 112</span>
+          </div>
+          <div id="sosReadout" class="small" style="margin-bottom:10px; line-height:1.6;"></div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <button class="btn btn-primary" id="fieldGpsBtn" data-i18n="btn_locate">Locate Me (GPS)</button>
+            <button class="btn" id="simGpsBtn" data-i18n="btn_sim">Simulate Contraix Pass</button>
+            <button class="btn" id="copySosBtn" data-i18n="btn_copy_sos">Copy SOS Text</button>
+          </div>
+          <div id="nearestRefugesList"></div>
+        </div>
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="bak_title">Offline Data Backup</h2>
+            <span class="small muted" data-i18n="bak_sub">Saved on device</span>
+          </div>
+          <p class="small muted" style="margin:0 0 10px;" data-i18n="bak_desc">Export your refuge booking notes, gear edits, photo checks, and stamps to a JSON file.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn" id="exportDataBtn" data-i18n="bak_export">Export JSON</button>
+            <label class="btn" style="cursor:pointer;">
+              <span data-i18n="bak_import">Import JSON</span>
+              <input type="file" id="importDataInput" accept=".json" style="display:none;" />
+            </label>
+            <button class="btn" id="resetAllBtn" style="color:var(--error);" data-i18n="bak_reset">Reset Defaults</button>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="rules_title">Carros de Foc Trail Rules</h2>
+            <span class="badge b-blue">Aigüestortes</span>
+          </div>
+          <ul id="trailRulesList" style="margin:0; padding-inline-start:18px; line-height:1.65; font-size:13px;"></ul>
+        </div>
+        <div class="card">
+          <div class="section-head">
+            <h2 class="section-title" data-i18n="phr_title">Pyrenees Refuge Phrasebook</h2>
+            <span class="small muted" data-i18n="phr_sub">Spanish / Catalan</span>
+          </div>
+          <div id="phrasebookList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile navigation">
+    <button class="bnav-btn active" data-tab="route">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <span data-i18n="nav_route">Route</span>
+    </button>
+    <button class="bnav-btn" data-tab="pace">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span data-i18n="nav_pace">Pace</span>
+    </button>
+    <button class="bnav-btn" data-tab="refuges">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="nav_refuges">Refuges</span>
+    </button>
+    <button class="bnav-btn" data-tab="gear">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/><path d="M8 14h8"/></svg>
+      <span data-i18n="nav_gear">Gear</span>
+    </button>
+    <button class="bnav-btn" data-tab="field">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      <span data-i18n="nav_field">Field</span>
+    </button>
+  </nav>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="weightModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wmTitle">
+  <div class="modal-card">
+    <h3 id="wmTitle" class="section-title" style="margin-bottom:6px;" data-i18n="wm_title">Edit Item Weight</h3>
+    <div id="wmItemName" class="small muted" style="margin-bottom:10px;"></div>
+    <label class="small muted">
+      <span data-i18n="wm_grams">Weight in grams (g)</span>
+      <input type="number" id="wmInput" class="text-input mono" min="0" max="20000" step="5" style="margin-top:4px; font-size:16px; font-weight:700;" />
+    </label>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button class="btn" id="wmCancelBtn" data-i18n="cancel">Cancel</button>
+      <button class="btn btn-primary" id="wmSaveBtn" data-i18n="wm_save">Save Weight</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TRACKS = {"day1_1":{"km":8.95,"gain":766,"loss":35,"minEle":1634,"maxEle":2368,"peak":{"lat":42.59685,"lon":0.98438,"ele":2368,"km":8.93},"startEle":1634,"endEle":2365,"pts":[[42.5846,1.0482,1634,0.0],[42.5847,1.046,1649,0.19],[42.5843,1.0439,1656,0.36],[42.5844,1.0421,1662,0.54],[42.5846,1.0406,1681,0.74],[42.5839,1.0389,1684,0.9],[42.5828,1.036,1686,1.17],[42.5822,1.034,1693,1.36],[42.5814,1.032,1701,1.54],[42.5805,1.0296,1721,1.76],[42.5806,1.0281,1736,1.89],[42.5811,1.0262,1765,2.07],[42.5814,1.0238,1778,2.28],[42.5814,1.0214,1792,2.48],[42.5808,1.0197,1794,2.62],[42.5807,1.018,1799,2.78],[42.5812,1.015,1824,3.05],[42.5809,1.0137,1849,3.23],[42.5807,1.0122,1871,3.41],[42.5804,1.0099,1870,3.62],[42.5802,1.0083,1879,3.76],[42.5789,1.0088,1893,3.94],[42.5791,1.0076,1913,4.12],[42.5804,1.0068,1917,4.33],[42.5811,1.0081,1906,4.48],[42.581,1.0097,1909,4.66],[42.5821,1.0097,1917,4.84],[42.5829,1.0078,1919,5.03],[42.5831,1.0057,1931,5.2],[42.5831,1.0036,1947,5.38],[42.5842,1.0024,1950,5.57],[42.5855,1.0004,1987,5.81],[42.5857,0.9992,1988,5.91],[42.5865,0.9999,2043,6.12],[42.5875,1.0,2076,6.28],[42.5875,0.998,2110,6.47],[42.588,0.9961,2131,6.63],[42.5887,0.9942,2134,6.81],[42.5889,0.9921,2135,6.99],[42.5895,0.99,2151,7.18],[42.5907,0.989,2162,7.37],[42.5919,0.9882,2185,7.52],[42.5925,0.9859,2187,7.72],[42.5932,0.9849,2197,7.89],[42.5938,0.9829,2222,8.06],[42.5947,0.9829,2247,8.24],[42.5958,0.9826,2286,8.43],[42.5965,0.9821,2324,8.61],[42.5965,0.9841,2355,8.78],[42.5969,0.9844,2368,8.93],[42.5967,0.9845,2365,8.96]]},"day1_2":{"km":12.58,"gain":1080,"loss":34,"minEle":1319,"maxEle":2368,"peak":{"lat":42.59685,"lon":0.98438,"ele":2368,"km":12.55},"startEle":1319,"endEle":2365,"pts":[[42.5767,1.0884,1319,0.0],[42.5774,1.0859,1326,0.25],[42.5791,1.0841,1337,0.51],[42.5805,1.0817,1357,0.78],[42.5817,1.0795,1378,1.01],[42.5822,1.0763,1401,1.27],[42.5824,1.0733,1427,1.52],[42.583,1.0708,1436,1.76],[42.5841,1.0684,1477,2.02],[42.5843,1.0653,1507,2.27],[42.5847,1.0625,1536,2.52],[42.5853,1.0596,1559,2.77],[42.586,1.0565,1592,3.04],[42.5865,1.0539,1619,3.29],[42.5869,1.051,1655,3.54],[42.5867,1.0479,1668,3.8],[42.5859,1.0454,1673,4.04],[42.5851,1.0427,1682,4.29],[42.5841,1.0395,1682,4.57],[42.5832,1.0373,1686,4.78],[42.5823,1.0343,1692,5.05],[42.5813,1.0318,1702,5.28],[42.5805,1.029,1728,5.54],[42.5811,1.0262,1765,5.79],[42.5814,1.0232,1779,6.05],[42.581,1.0203,1792,6.3],[42.5808,1.0175,1800,6.54],[42.5813,1.0147,1828,6.79],[42.5808,1.013,1861,7.06],[42.5805,1.0104,1869,7.3],[42.5795,1.0085,1886,7.57],[42.5801,1.0083,1879,7.8],[42.5806,1.011,1872,8.05],[42.5812,1.01,1908,8.31],[42.5826,1.0087,1918,8.57],[42.5831,1.0059,1928,8.81],[42.5831,1.003,1943,9.06],[42.5852,1.0016,1975,9.33],[42.5859,0.9992,1998,9.56],[42.5872,1.0005,2058,9.84],[42.5875,0.998,2110,10.09],[42.5883,0.9955,2133,10.32],[42.5889,0.9926,2133,10.57],[42.5897,0.99,2149,10.82],[42.5916,0.9887,2180,11.09],[42.5924,0.9862,2184,11.32],[42.5936,0.9838,2209,11.61],[42.5945,0.9827,2242,11.84],[42.596,0.9823,2297,12.09],[42.5966,0.9833,2344,12.33],[42.5969,0.9844,2368,12.55],[42.5967,0.9845,2365,12.58]]},"day2":{"km":10.68,"gain":631,"loss":860,"minEle":2112,"maxEle":2592,"peak":{"lat":42.60381,"lon":0.95833,"ele":2592,"km":2.72},"startEle":2365,"endEle":2134,"pts":[[42.5967,0.9845,2365,0.0],[42.5979,0.9829,2391,0.21],[42.5995,0.9816,2379,0.43],[42.6004,0.9798,2383,0.65],[42.6011,0.9775,2413,0.87],[42.6016,0.9754,2460,1.07],[42.6017,0.9731,2496,1.29],[42.6025,0.9713,2504,1.5],[42.6022,0.9687,2503,1.73],[42.6019,0.9665,2495,1.93],[42.6026,0.9641,2516,2.16],[42.6024,0.962,2538,2.35],[42.6028,0.9596,2571,2.57],[42.6038,0.9583,2592,2.72],[42.6051,0.9581,2577,2.9],[42.6065,0.9595,2536,3.11],[42.6076,0.9608,2514,3.31],[42.6094,0.9618,2471,3.55],[42.6103,0.9634,2428,3.75],[42.6118,0.9624,2378,3.98],[42.6132,0.9627,2323,4.17],[42.615,0.963,2318,4.39],[42.6167,0.963,2305,4.6],[42.6184,0.9622,2281,4.8],[42.6203,0.9627,2288,5.04],[42.6211,0.9625,2281,5.24],[42.6218,0.9603,2268,5.45],[42.6222,0.9577,2269,5.67],[42.6232,0.9556,2286,5.89],[42.6248,0.9547,2290,6.1],[42.6264,0.9549,2313,6.3],[42.6281,0.9543,2323,6.54],[42.6282,0.9521,2340,6.75],[42.6288,0.9501,2375,6.94],[42.6289,0.9476,2432,7.16],[42.6289,0.9456,2404,7.37],[42.6299,0.9437,2323,7.58],[42.6307,0.9419,2261,7.8],[42.6309,0.9396,2195,8.02],[42.6315,0.938,2137,8.23],[42.63,0.937,2124,8.44],[42.6286,0.9355,2161,8.66],[42.6276,0.9336,2172,8.87],[42.627,0.9318,2144,9.08],[42.6262,0.9298,2155,9.29],[42.6264,0.9285,2187,9.51],[42.6264,0.9266,2139,9.72],[42.6261,0.9241,2112,9.93],[42.6266,0.9212,2124,10.27],[42.6256,0.9193,2142,10.46],[42.6242,0.9206,2134,10.68]]},"day3":{"km":5.94,"gain":456,"loss":380,"minEle":2134,"maxEle":2566,"peak":{"lat":42.62169,"lon":0.89557,"ele":2566,"km":2.78},"startEle":2134,"endEle":2211,"pts":[[42.6242,0.9206,2134,0.0],[42.625,0.9197,2146,0.13],[42.6258,0.9195,2140,0.24],[42.6252,0.9186,2160,0.38],[42.624,0.9175,2179,0.54],[42.6227,0.9169,2196,0.69],[42.6226,0.9158,2201,0.78],[42.6219,0.9148,2207,0.9],[42.6215,0.913,2224,1.06],[42.6213,0.9107,2228,1.25],[42.6213,0.9093,2247,1.37],[42.6215,0.9081,2268,1.49],[42.6217,0.9072,2298,1.6],[42.6221,0.9066,2335,1.72],[42.6221,0.905,2378,1.87],[42.6219,0.904,2404,1.97],[42.6218,0.903,2436,2.08],[42.6218,0.9017,2463,2.21],[42.6216,0.9002,2471,2.34],[42.6215,0.8991,2478,2.44],[42.6216,0.8977,2504,2.55],[42.6215,0.8965,2538,2.68],[42.6217,0.8956,2566,2.79],[42.6214,0.8947,2557,2.86],[42.6213,0.8935,2558,2.97],[42.6205,0.8927,2530,3.09],[42.6197,0.8921,2510,3.21],[42.6189,0.8911,2496,3.34],[42.6181,0.8903,2470,3.45],[42.6174,0.8893,2437,3.58],[42.6177,0.8882,2417,3.69],[42.6168,0.8877,2388,3.81],[42.6168,0.8864,2373,3.92],[42.6159,0.8861,2358,4.04],[42.6153,0.8857,2336,4.16],[42.6148,0.8844,2316,4.28],[42.6145,0.8831,2301,4.39],[42.6139,0.8824,2291,4.51],[42.6129,0.8824,2282,4.63],[42.6118,0.8822,2281,4.75],[42.6108,0.8822,2284,4.87],[42.6101,0.8817,2293,4.99],[42.6094,0.8814,2274,5.11],[42.6091,0.8804,2261,5.23],[42.6088,0.8791,2257,5.35],[42.6081,0.8781,2240,5.47],[42.6073,0.8774,2230,5.59],[42.6067,0.8764,2226,5.7],[42.6061,0.8769,2215,5.82],[42.6052,0.8774,2211,5.93]]},"day3_1":{"km":12.64,"gain":1206,"loss":1130,"minEle":2005,"maxEle":2605,"peak":{"lat":42.61956,"lon":0.85587,"ele":2605,"km":9.58},"startEle":2134,"endEle":2211,"pts":[[42.6242,0.9206,2134,0.0],[42.6259,0.9195,2142,0.25],[42.6241,0.9176,2178,0.53],[42.6226,0.9161,2200,0.76],[42.6215,0.913,2224,1.06],[42.6213,0.9102,2235,1.3],[42.6216,0.9078,2278,1.52],[42.622,0.9059,2355,1.78],[42.6217,0.9033,2422,2.04],[42.6218,0.9009,2469,2.28],[42.6216,0.8977,2504,2.55],[42.6217,0.8956,2566,2.79],[42.6219,0.893,2524,3.04],[42.6223,0.8902,2442,3.29],[42.6233,0.8874,2412,3.57],[42.6241,0.8847,2420,3.86],[42.6247,0.8833,2489,4.05],[42.6254,0.8805,2484,4.31],[42.6263,0.8779,2463,4.55],[42.6266,0.875,2473,4.83],[42.6274,0.8729,2407,5.06],[42.6291,0.8716,2360,5.32],[42.6296,0.8693,2290,5.57],[42.6304,0.8668,2239,5.82],[42.632,0.8649,2232,6.08],[42.6327,0.8622,2231,6.32],[42.633,0.8597,2176,6.58],[42.6337,0.8577,2117,6.83],[42.633,0.8565,2045,7.08],[42.6345,0.855,2014,7.34],[42.633,0.8546,2008,7.59],[42.6317,0.8523,2089,7.85],[42.6298,0.8517,2147,8.11],[42.6285,0.854,2166,8.37],[42.6269,0.8564,2219,8.63],[42.625,0.8566,2288,8.86],[42.6232,0.8556,2427,9.13],[42.6212,0.8552,2512,9.36],[42.6196,0.8559,2605,9.58],[42.6194,0.8583,2534,9.78],[42.6187,0.8605,2465,10.04],[42.6169,0.8597,2419,10.27],[42.615,0.8607,2410,10.5],[42.6139,0.8625,2321,10.76],[42.6144,0.8653,2284,11.02],[42.6129,0.8672,2285,11.26],[42.6122,0.8699,2272,11.51],[42.6106,0.8719,2275,11.76],[42.6089,0.8738,2250,12.04],[42.6075,0.8756,2235,12.28],[42.6062,0.8769,2215,12.51],[42.6052,0.8774,2211,12.64]]},"day4":{"km":8.73,"gain":709,"loss":936,"minEle":1909,"maxEle":2746,"peak":{"lat":42.58924,"lon":0.9106,"ele":2746,"km":3.99},"startEle":2211,"endEle":1984,"pts":[[42.6052,0.8774,2211,0.0],[42.6046,0.8795,2204,0.2],[42.604,0.8805,2179,0.36],[42.6034,0.882,2154,0.53],[42.603,0.8838,2162,0.71],[42.6031,0.8855,2180,0.88],[42.6029,0.8874,2192,1.05],[42.6017,0.8891,2188,1.25],[42.6009,0.8904,2190,1.4],[42.5997,0.8913,2198,1.59],[42.5988,0.8927,2214,1.76],[42.5979,0.894,2233,1.92],[42.5974,0.8955,2278,2.1],[42.5968,0.8969,2318,2.28],[42.5958,0.8988,2342,2.49],[42.5949,0.8997,2371,2.63],[42.5942,0.9014,2435,2.81],[42.5936,0.9026,2475,2.97],[42.593,0.9038,2518,3.14],[42.5923,0.9051,2544,3.32],[42.5915,0.9071,2561,3.52],[42.5905,0.9081,2599,3.67],[42.5897,0.9096,2672,3.84],[42.5892,0.9106,2746,3.99],[42.5886,0.912,2662,4.17],[42.5881,0.9132,2622,4.29],[42.5873,0.9143,2589,4.47],[42.5863,0.9158,2579,4.63],[42.5857,0.9177,2580,4.84],[42.5848,0.9193,2570,5.01],[42.5853,0.9206,2556,5.18],[42.5856,0.922,2550,5.34],[42.5858,0.9242,2520,5.54],[42.5847,0.9241,2448,5.69],[42.5834,0.9236,2362,5.86],[42.5819,0.923,2294,6.05],[42.5806,0.9248,2277,6.26],[42.5803,0.926,2264,6.38],[42.5789,0.9265,2231,6.56],[42.5774,0.927,2182,6.75],[42.5763,0.9282,2164,6.92],[42.5755,0.9299,2144,7.09],[42.575,0.9318,2132,7.26],[42.5746,0.9339,2100,7.45],[42.5737,0.9353,2037,7.6],[42.5724,0.9357,1972,7.77],[42.571,0.936,1914,7.97],[42.5705,0.9364,1918,8.12],[42.5708,0.9383,1952,8.3],[42.572,0.9411,1980,8.6],[42.5727,0.9423,1984,8.73]]},"day5":{"km":11.4,"gain":850,"loss":420,"minEle":1983,"maxEle":2573,"peak":{"lat":42.54106,"lon":0.96007,"ele":2573,"km":5.71},"startEle":1984,"endEle":2417,"pts":[[42.5727,0.9423,1984,0.0],[42.5719,0.9424,2004,0.24],[42.5717,0.9441,2035,0.46],[42.5703,0.9447,2054,0.69],[42.5688,0.9454,2092,0.92],[42.5679,0.9465,2131,1.18],[42.5662,0.9476,2151,1.39],[42.5646,0.9469,2171,1.6],[42.5636,0.9446,2200,1.83],[42.5624,0.9427,2225,2.05],[42.5615,0.9413,2270,2.29],[42.5609,0.9389,2297,2.52],[42.5591,0.9375,2287,2.75],[42.5575,0.9387,2306,2.99],[42.5565,0.9412,2332,3.23],[42.5554,0.9437,2340,3.47],[42.554,0.9448,2340,3.66],[42.5521,0.9467,2348,3.93],[42.5509,0.9483,2356,4.12],[42.5493,0.9491,2351,4.33],[42.5474,0.9506,2371,4.59],[42.5459,0.9523,2398,4.82],[42.5447,0.954,2419,5.02],[42.543,0.9564,2458,5.31],[42.5419,0.958,2501,5.49],[42.5411,0.9601,2573,5.71],[42.5399,0.9615,2496,5.93],[42.5398,0.9633,2440,6.17],[42.5393,0.966,2369,6.41],[42.5381,0.9678,2357,6.62],[42.5362,0.9692,2349,6.87],[42.5353,0.9709,2339,7.07],[42.5339,0.9724,2331,7.3],[42.5325,0.9742,2320,7.53],[42.5308,0.9749,2302,7.75],[42.5294,0.9743,2304,7.98],[42.5282,0.9749,2341,8.21],[42.5265,0.9758,2324,8.44],[42.5245,0.9774,2302,8.7],[42.5231,0.9785,2326,8.89],[42.5223,0.9808,2300,9.12],[42.5207,0.9821,2280,9.35],[42.5199,0.9847,2290,9.59],[42.5187,0.9867,2292,9.81],[42.5179,0.9887,2298,10.03],[42.517,0.9911,2300,10.26],[42.5167,0.9936,2322,10.49],[42.5169,0.9957,2338,10.71],[42.5175,0.9976,2371,10.94],[42.5188,0.9994,2396,11.17],[42.5195,1.0012,2417,11.4]]},"day6":{"km":6.68,"gain":370,"loss":474,"minEle":2313,"maxEle":2666,"peak":{"lat":42.52979,"lon":1.02106,"ele":2666,"km":3.12},"startEle":2417,"endEle":2316,"pts":[[42.5195,1.0012,2417,0.0],[42.5193,0.9997,2408,0.14],[42.5198,0.9986,2417,0.27],[42.5205,0.9979,2414,0.4],[42.5214,0.9989,2419,0.54],[42.5223,1.0001,2421,0.68],[42.523,1.0014,2426,0.81],[42.5235,1.0028,2434,0.94],[42.5237,1.0041,2436,1.07],[42.5246,1.005,2439,1.21],[42.5258,1.0051,2438,1.34],[42.5265,1.0059,2451,1.48],[42.5272,1.0069,2450,1.6],[42.5272,1.0086,2447,1.74],[42.5273,1.0094,2477,1.91],[42.5276,1.0105,2537,2.01],[42.5278,1.012,2538,2.14],[42.5276,1.0135,2535,2.27],[42.5273,1.0149,2537,2.41],[42.5272,1.0165,2538,2.54],[42.5279,1.0178,2537,2.68],[42.5288,1.0186,2566,2.81],[42.5289,1.0196,2618,2.95],[42.5297,1.0206,2654,3.08],[42.5298,1.0211,2666,3.12],[42.5298,1.0214,2662,3.15],[42.5307,1.0224,2620,3.28],[42.5314,1.0236,2576,3.42],[42.5324,1.0248,2541,3.57],[42.5333,1.0256,2538,3.69],[42.5345,1.0254,2536,3.84],[42.5354,1.0255,2541,3.95],[42.5363,1.0266,2526,4.08],[42.5376,1.027,2522,4.23],[42.5384,1.0279,2512,4.36],[42.5395,1.0287,2497,4.5],[42.5404,1.0299,2462,4.64],[42.5401,1.031,2442,4.77],[42.5391,1.0321,2436,4.91],[42.5398,1.0333,2432,5.06],[42.5396,1.0342,2437,5.15],[42.5403,1.0348,2438,5.28],[42.5414,1.0351,2442,5.41],[42.5419,1.0363,2424,5.57],[42.5421,1.0377,2422,5.72],[42.5421,1.0387,2404,5.82],[42.5428,1.0396,2358,5.95],[42.5424,1.0411,2335,6.1],[42.5429,1.042,2342,6.23],[42.543,1.0434,2338,6.35],[42.5441,1.0441,2321,6.5],[42.5451,1.0442,2318,6.62],[42.5456,1.0441,2316,6.68]]},"day7":{"km":7.1,"gain":14,"loss":1014,"minEle":1312,"maxEle":2322,"peak":{"lat":42.54525,"lon":1.04441,"ele":2322,"km":0.06},"startEle":2316,"endEle":1316,"pts":[[42.5456,1.0441,2316,0.0],[42.5453,1.0444,2322,0.06],[42.5452,1.0446,2319,0.08],[42.5459,1.046,2315,0.22],[42.547,1.0465,2312,0.36],[42.5479,1.0466,2297,0.5],[42.5487,1.0467,2290,0.64],[42.5502,1.0471,2294,0.81],[42.551,1.0481,2273,0.94],[42.5509,1.0493,2246,1.09],[42.5517,1.0492,2231,1.23],[42.5517,1.0502,2205,1.37],[42.5527,1.0506,2188,1.49],[42.5533,1.0521,2140,1.73],[42.554,1.054,2109,1.9],[42.5543,1.0551,2089,2.0],[42.5535,1.0569,2060,2.19],[42.5541,1.0576,2050,2.27],[42.5552,1.0583,2045,2.42],[42.556,1.0596,2046,2.56],[42.555,1.0606,2030,2.72],[42.5556,1.0617,2015,2.84],[42.5564,1.0626,1994,3.01],[42.5573,1.0622,1987,3.13],[42.5588,1.0624,1968,3.31],[42.5604,1.0634,1945,3.51],[42.5615,1.0634,1919,3.63],[42.562,1.0638,1888,3.8],[42.563,1.0641,1866,3.92],[42.5637,1.0654,1828,4.06],[42.5646,1.0663,1804,4.19],[42.5649,1.0676,1768,4.35],[42.5653,1.069,1739,4.47],[42.5651,1.0707,1710,4.65],[42.5656,1.0722,1695,4.79],[42.5662,1.0733,1663,4.92],[42.5661,1.0751,1625,5.07],[42.5663,1.0765,1601,5.21],[42.566,1.0778,1589,5.33],[42.5672,1.0792,1546,5.52],[42.5684,1.0789,1506,5.65],[42.5697,1.0796,1463,5.82],[42.5703,1.0801,1444,5.9],[42.5705,1.0807,1419,6.05],[42.5716,1.0824,1389,6.23],[42.5723,1.0832,1374,6.33],[42.5732,1.0842,1362,6.46],[42.5739,1.0857,1355,6.61],[42.5746,1.0869,1344,6.75],[42.5753,1.0878,1319,6.9],[42.5758,1.089,1312,7.03],[42.5764,1.0887,1316,7.1]]}};
+const PHOTO_SPOTS = [{"id":"p1","dayIdx":0,"lat":42.581,"lon":1.0097,"ele":1909,"km":4.7,"title":"Estany de Sant Maurici & Els Encantats","titleHe":"אגם סנט מאוריסי ופסגות אלס אנקנטאטס","light":"Afternoon / Golden Hour (18:00–20:30)","lightHe":"אחר הצהריים / שעת הזהב (18:00–20:30)","lens":"24–35mm","tip":"Low angle on the eastern shore with alpine pines framing the twin jagged granite peaks reflected in emerald water.","tipHe":"זווית נמוכה מהגדה המזרחית עם עצי אורן כמסגרת טבעית להשתקפות הפסגות התאומות במים הירוקים."},{"id":"p2","dayIdx":0,"lat":42.5875,"lon":0.998,"ele":2110,"km":6.5,"title":"Cascada de Ratera","titleHe":"מפל רטרה (Cascada de Ratera)","light":"Mid–Late Afternoon (soft shade)","lightHe":"אחר הצהריים (צל רך בערוץ)","lens":"35–50mm","tip":"Brace camera on a boulder at 1/4s–1/2s to silk-blur the tumbling white cascade against dark wet granite.","tipHe":"השעינו את המצלמה על סלע בחשיפה של 1/4–1/2 שנייה למריחת משי של המים מול הגרניט הכהה."},{"id":"p3","dayIdx":0,"lat":42.5967,"lon":0.9845,"ele":2365,"km":8.9,"title":"Agulles d'Amitges Sunset Balcony","titleHe":"מחטי אמיטג'ס — מרפסת שקיעה","light":"Sunset 20:30–21:15 & Dawn 06:45","lightHe":"שקיעה 20:30–21:15 וזריחה 06:45","lens":"24–70mm","tip":"Walk 3 min west of Refugi d'Amitges for mirror reflections of the iconic granite needles glowing in alpenglow.","tipHe":"3 דקות הליכה מערבית לבקתת אמיטג'ס — השתקפות מושלמת של צריחי הגרניט באור שקיעה ורוד."},{"id":"p4","dayIdx":1,"lat":42.6038,"lon":0.9583,"ele":2592,"km":2.7,"title":"Port de Ratera High Panorama","titleHe":"פנורמת מעבר פורט דה רטרה","light":"Morning 08:30–10:30","lightHe":"בוקר 08:30–10:30","lens":"16–24mm / 70–200mm","tip":"Sweeping 360° ridge panorama down into the glacial lake amphitheater of Circ de Saboredo.","tipHe":"תצפית רכס 360° אל אגמי הקרחון של עמק סבורדו — מושלם לפנורמה רחבה או דחיסת טלפוטו."},{"id":"p5","dayIdx":1,"lat":42.6264,"lon":0.9285,"ele":2187,"km":9.5,"title":"Circ de Colomèrs Glacial Lakes","titleHe":"אמפיתיאטרון האגמים של קולומרס","light":"Golden Hour 19:30–21:00","lightHe":"שעת הזהב 19:30–21:00","lens":"24mm","tip":"Europe's densest granite tarn basin (~50 lakes); anchor the frame with dark mossy boulders in the foreground.","tipHe":"אגן האגמים הצפוף ביותר בפירנאים (~50 אגמים) — שלבו סלעי גרניט בקדמת הפריים לעומק."},{"id":"p6","dayIdx":2,"lat":42.6217,"lon":0.8956,"ele":2566,"km":2.8,"title":"Port de Caldes & Montardo View","titleHe":"פורט דה קאלדס ותצפית מונטארדו","light":"Morning 09:00–11:00","lightHe":"בוקר 09:00–11:00","lens":"28–50mm","tip":"Look back over Colomèrs or forward toward Pic de Montardo (2,833m) towering over deep cobalt tarns.","tipHe":"מבט לאחור אל אגן קולומרס וקדימה אל פסגת המונטארדו (2,833 מ') המתנשאת מעל אגמים כחולים."},{"id":"p7","dayIdx":2,"lat":42.6345,"lon":0.855,"ele":2014,"km":7.3,"title":"Restanca Dam & Montardo Mirror (3.1)","titleHe":"סכר רסטנקה והשתקפות המונטארדו (3.1)","light":"Calm Mid-Morning","lightHe":"בוקר שקט לפני הרוח","lens":"24mm","tip":"Dramatic glass reflection of Pic de Montardo across the deep emerald reservoir right below Refugi de la Restanca.","tipHe":"השתקפות מראה דרמטית של פסגת המונטארדו במי הטורקיז של המאגר מתחת לבקתת רסטנקה."},{"id":"p8","dayIdx":3,"lat":42.6052,"lon":0.8774,"ele":2211,"km":0.0,"title":"Estany Negre Dawn (Ventosa Terrace)","titleHe":"זריחה מעל אגם נגרה (מרפסת ונטוסה)","light":"Sunrise 06:30–07:15","lightHe":"זריחה 06:30–07:15","lens":"35–85mm","tip":"First pink alpine rays ignite Besiberri & Punta Alta right behind Estany Negre — step out 15 min before breakfast!","tipHe":"קרני שמש ראשונות צובעות בוורוד את פסגות בסיברי מעל אגם נגרה — שווה לצאת 15 דק' לפני ארוחת הבוקר!"},{"id":"p9","dayIdx":3,"lat":42.5892,"lon":0.9106,"ele":2746,"km":4.0,"title":"Coll de Contraix Boulder Amphitheater","titleHe":"מעבר קול דה קונטרייקס (2,746 מ')","light":"Late Morning 10:30–12:00","lightHe":"בוקר מאוחר 10:30–12:00","lens":"24–70mm","tip":"Highest pass of the loop! Frame one of your 6 teammates scrambling the granite boulders above Estany de Contraix for epic scale.","tipHe":"המעבר הגבוה בטרק! צלמו אחד מחברי הקבוצה מטפס על בולדרי הגרניט מעל האגם לקנה מידה עוצמתי."},{"id":"p10","dayIdx":4,"lat":42.5411,"lon":0.9601,"ele":2573,"km":5.7,"title":"Collada de Dellui & Carrilet Balcony","titleHe":"מעבר דלוי ומרפסת מסילת הקרילט","light":"Midday–Afternoon Sidelight","lightHe":"אור צד בצהריים ואחה״צ","lens":"35–105mm","tip":"Use the historic narrow-gauge Carrilet stone ledge as a strong leading line curving past Estany Tort.","tipHe":"נצלו את שביל האבן ההיסטורי של מסילת הקרילט כקו מוביל (Leading Line) מעל אגם טורט."},{"id":"p11","dayIdx":5,"lat":42.5298,"lon":1.0211,"ele":2666,"km":3.1,"title":"Coll de Saburó B&W Minimalist Ridge","titleHe":"קול דה סבורו — מינימליזם בשחור-לבן","light":"Late Morning 10:00–12:00","lightHe":"בוקר מאוחר 10:00–12:00","lens":"24–50mm","tip":"Stark white granite ribs, deep sky, and sapphire tarns — an incredible high-contrast monochrome / 52Frames-style composition.","tipHe":"צלעות גרניט בהירות, שמיים עמוקים ואגמי ספיר — קומפוזיציה מדהימה למינימליזם בשחור-לבן."},{"id":"p12","dayIdx":5,"lat":42.5456,"lon":1.0441,"ele":2316,"km":6.7,"title":"JM Blanc Peninsula Blue Hour","titleHe":"חצי האי של בקתת ז'וזפ מריה בלנק","light":"Golden & Blue Hour 20:15–21:45","lightHe":"שעת הזהב והשעה הכחולה 20:15–21:45","lens":"24–70mm","tip":"The #1 signature shot of Carros de Foc! Cross the stone footbridge to frame the glowing stone hut reflected on its narrow rocky peninsula.","tipHe":"פריים הדגל של כל הטרק! חצו את הגשרון וצלמו את בקתת האבן המוארת משתקפת במים בשעה הכחולה."},{"id":"p13","dayIdx":6,"lat":42.5604,"lon":1.0634,"ele":1945,"km":3.5,"title":"Val de Peguera Pine Sunbeams","titleHe":"קרני שמש ביער האורנים — עמק פגוארה","light":"Morning 08:30–10:30","lightHe":"בוקר 08:30–10:30","lens":"50–85mm","tip":"Backlit golden beams slicing through ancient Pyrenean pines and mossy streams on the joyful final descent into Espot.","tipHe":"קרני בוקר חודרות בין עצי אורן עתיקים ופלגי מים טחובים בירידה החגיגית חזרה לאספוט."}];
+const DEFAULT_GEAR = [{"id":"g1","name":"Backpack (max 58L)","nameHe":"Back pack (תרמיל גב עד 58 ליטר)","cat":"Hardware","status":"to_buy","grams":1450,"worn":false,"consumable":false,"note":"Up to 58L max with supportive frame for multi-day alpine load","noteHe":"עד 58L לכל היותר, כולל מערכת גב נוחה מותאמת למשקל כבד"},{"id":"g2","name":"Backpack Rain Cover (55-70L)","nameHe":"כיסוי נגד גשם לתרמיל","cat":"Hardware","status":"owned","grams":110,"worn":false,"consumable":false,"note":"Dedicated waterproof cover sized to backpack","noteHe":"כיסוי ייעודי עמיד במים במידה מתאימה לנפח התרמיל (55-70L)"},{"id":"g3","name":"Trekking Poles (pair)","nameHe":"מקלות הליכה (Trekking poles)","cat":"Hardware","status":"ready","grams":480,"worn":true,"consumable":false,"note":"Telescopic/folding pair with reliable locks; essential on Contraix & Day 7 descent","noteHe":"זוג מקלות טלסקופיים/מתקפלים עם נעילה אמינה ובולמי זעזועים"},{"id":"g4","name":"Hydration Bladder (2-3L)","nameHe":"שלוקר / מערכת שתייה (Hydration packs)","cat":"Hardware","status":"owned","grams":180,"worn":false,"consumable":false,"note":"Leak-proof 2-3L bladder with covered bite valve","noteHe":"נפח 2-3 ליטר, שסתום נושך עם כיסוי וסגירה הרמטית נגד דליפות"},{"id":"g5","name":"Hiking Boots (Gore-Tex, broken-in)","nameHe":"נעלי הרים (Hiking boots)","cat":"Hardware","status":"ready","grams":1250,"worn":true,"consumable":false,"note":"High-ankle waterproof boots already broken in","noteHe":"נעלי הליכה גבוהות ואטומות למים (Gore-Tex), שכבר עברו שבירה והליכה"},{"id":"g6","name":"Merino Hiking Socks (3-4 pairs)","nameHe":"גרבי טיולים מצמר מרינו (3-4 זוגות)","cat":"Clothing","status":"to_buy","grams":260,"worn":false,"consumable":false,"note":"Darn Tough / Smartwool merino wool (1 pair worn)","noteHe":"3-4 זוגות גרבי צמר מרינו (כגון Darn Tough / Smartwool)"},{"id":"g7","name":"Thin Liner Socks (1-2 pairs)","nameHe":"גרביים דקות (1-2 זוגות)","cat":"Clothing","status":"owned","grams":70,"worn":false,"consumable":false,"note":"Anti-friction base layer to prevent blisters","noteHe":"שכבת בסיס מונעת שפשופים ושלפוחיות (Liner socks)"},{"id":"g8","name":"Quick-Dry Hiking Underwear (4-5)","nameHe":"תחתוני מטיילים מנדפים (4-5 זוגות)","cat":"Clothing","status":"to_buy","grams":240,"worn":false,"consumable":false,"note":"Breathable synthetic quick-dry (e.g. ExOfficio)","noteHe":"בדים סינתטיים מנדפי זיעה המתייבשים במהירות (כגון ExOfficio)"},{"id":"g9","name":"Moisture-Wicking T-Shirts (3-5)","nameHe":"חולצות קצרות מנדפות (3-5 חולצות)","cat":"Clothing","status":"owned","grams":480,"worn":false,"consumable":false,"note":"UV-protective breathable hiking/running shirts","noteHe":"חולצות ריצה/מטיילים מנדפות זיעה עם הגנת UV"},{"id":"g10","name":"Packable Down Jacket","nameHe":"מעיל פוך (Down jacket)","cat":"Clothing","status":"optional","grams":310,"worn":false,"consumable":false,"note":"Ultralight compressible warmth for chilly 2,400m refuge evenings","noteHe":"שכבת חימום קלת משקל ודחיסה גבוהה לשעות הערב והבקתות הגבוהות"},{"id":"g11","name":"Fleece / Microfleece Midlayer","nameHe":"מעיל פליז / מיקרופליז (Fleece jacket)","cat":"Clothing","status":"owned","grams":340,"worn":false,"consumable":false,"note":"Breathable insulation for cool morning starts & cols","noteHe":"שכבת ביניים מבודדת לנשימה ולחימום בזמן תנועה קרירה"},{"id":"g12","name":"Softshell Jacket","nameHe":"מעיל סופטשל (Softshell jacket)","cat":"Clothing","status":"optional","grams":420,"worn":false,"consumable":false,"note":"Wind-resistant stretchy layer for changeable alpine weather","noteHe":"דוחה רוח ומים קלים, גמיש ונושם למזג אוויר הפכפך"},{"id":"g13","name":"Waterproof Rain Shell (Gore-Tex)","nameHe":"מעיל גשם אטום (Rain jacket)","cat":"Clothing","status":"ready","grams":330,"worn":false,"consumable":false,"note":"Full storm membrane (Gore-Tex / H2No) for Pyrenees afternoon storms","noteHe":"מעיל עמיד לגשם שוטף עם ממברנה נושמת (Gore-Tex / H2No)"},{"id":"g14","name":"Merino Long-Sleeve Thermal Top","nameHe":"חולצה תרמית ארוכה (צמר מרינו)","cat":"Clothing","status":"to_buy","grams":210,"worn":false,"consumable":false,"note":"Warm merino base layer for cold mornings & high refuges","noteHe":"שכבת בסיס תרמית מצמר מרינו לערב ולבקרים קרים באלפים"},{"id":"g15","name":"Merino Thermal Leggings","nameHe":"מכנסיים תרמיים ארוכים (גטקס צמר)","cat":"Clothing","status":"to_buy","grams":195,"worn":false,"consumable":false,"note":"Thermal bottom layer for sleep or cold snaps","noteHe":"מכנסי בסיס תרמיים לשינה ולמזג אוויר קיצוני"},{"id":"g16","name":"Hiking Pants (2 pairs, stretch)","nameHe":"מכנסי טיולים ארוכים (2 זוגות)","cat":"Clothing","status":"owned","grams":620,"worn":true,"consumable":false,"note":"2 pairs lightweight stretch pants (1 worn, 1 packed; at least 1 water-repellent)","noteHe":"2 זוגות מכנסי הליכה נמתחים וקלים, לפחות אחד עמיד למים"},{"id":"g17","name":"Wide-Brim Sun Hat","nameHe":"כובע שמש / רחב שוליים","cat":"Clothing","status":"owned","grams":85,"worn":true,"consumable":false,"note":"Full face & neck protection against strong alpine UV","noteHe":"הגנה מלאה על הפנים והעורף מפני קרינת שמש אלפינית חזקה"},{"id":"g18","name":"Fleece Gloves","nameHe":"כפפות פליז","cat":"Clothing","status":"optional","grams":55,"worn":false,"consumable":false,"note":"Warm lightweight gloves for windy/snowy high cols","noteHe":"כפפות קלות מחממות למעברי הרים מושלגים (Col) ורוחות עזות"},{"id":"g19","name":"Buff / Beanie / Neck Gaiter","nameHe":"כובע צמר / חם-צוואר / Buff / Beanie","cat":"Clothing","status":"owned","grams":55,"worn":false,"consumable":false,"note":"Versatile wind & cold protection on high passes","noteHe":"ורסטילי להגנה מפני קור ורוח בבקרים ובפסגות"},{"id":"g20","name":"Ear Warmer Headband","nameHe":"מחמם אוזניים","cat":"Clothing","status":"optional","grams":35,"worn":false,"consumable":false,"note":"Compact extra protection against cold ridge winds","noteHe":"תוספת קומפקטית אופציונלית להגנה ממוקדת מרוח קרה"},{"id":"g21","name":"Hut Slippers / Light Sandals","nameHe":"נעלי בית / כפכפים / סנדלים","cat":"Sleep & Hut","status":"owned","grams":220,"worn":false,"consumable":false,"note":"Mandatory inside all Carros de Foc refuges (boots prohibited indoors)","noteHe":"חובה לבקתות (נעילת נעלי הרים אסורה בתוך הבקתות)"},{"id":"g22","name":"Cotton Sleepwear / Pajamas","nameHe":"פיג'מה / בגדי שינה מכותנה","cat":"Sleep & Hut","status":"owned","grams":260,"worn":false,"consumable":false,"note":"Clean dedicated dorm sleep clothes","noteHe":"בגדים נקיים ונוחים לשינה בלבד בחדרי הלינה"},{"id":"g23","name":"Sleeping Bag Liner (Silk/Light)","nameHe":"ליינר לשק שינה (Sleeping liner)","cat":"Sleep & Hut","status":"to_buy","grams":160,"worn":false,"consumable":false,"note":"MANDATORY at every refuge (blankets provided; liner required for hygiene)","noteHe":"חובה בכל הבקתות (שמיכות מסופקות, ליינר אישי נדרש להיגיינה)"},{"id":"g24","name":"Quick-Dry Microfiber Towel","nameHe":"מגבת טיולים קלה ומהירת ייבוש","cat":"Sleep & Hut","status":"ordered","grams":110,"worn":false,"consumable":false,"note":"Lightweight medium/large fast-drying travel towel","noteHe":"מיקרופייבר קל משקל המתייבש במהירות, גודל בינוני-גדול"},{"id":"g25","name":"Headlamp (300+ lm) + Spare Batteries","nameHe":"פנס ראש + סוללות רזרביות","cat":"Sleep & Hut","status":"ready","grams":115,"worn":false,"consumable":false,"note":"Red-light mode essential for shared refuge dormitories","noteHe":"עוצמה של 300+ לומן, תאורה אדומה לחדרי לינה משותפים"},{"id":"g26","name":"Earplugs (Dorm Sleep)","nameHe":"אטמי אוזניים","cat":"Sleep & Hut","status":"owned","grams":10,"worn":false,"consumable":false,"note":"Essential for quiet sleep in shared mountain dorms","noteHe":"חיוני לשנת לילה רגועה בדורמס (חדרי שינה משותפים בבקתות)"},{"id":"g27","name":"Inflatable Camp Pillow + Case","nameHe":"כרית מתנפחת (אופציונלי) + ציפית","cat":"Sleep & Hut","status":"optional","grams":85,"worn":false,"consumable":false,"note":"Optional extra comfort in refuge bunks","noteHe":"לנוחות אישית מוגברת בבקתות"},{"id":"g28","name":"Travel Clothesline & Mini Pegs","nameHe":"מתלה כביסה / אטבים ניידים","cat":"Sleep & Hut","status":"ordered","grams":45,"worn":false,"consumable":false,"note":"Elastic cord & pegs for drying hand-washed gear at refuges","noteHe":"כבל כביסה אלסטי קל משקל ואטבים לתליית כביסה רטובה בבקתות"},{"id":"g29","name":"Wound Care Kit (Bandages, Gauze, Tape)","nameHe":"חבישה וטיפול בפצעים (פלסטרים, תחבושות, גזה)","cat":"First Aid","status":"ready","grams":95,"worn":false,"consumable":false,"note":"Butterfly closures, sterile gauze, elastic bandage, Leukoplast","noteHe":"פרפריות לסגירת חתכים, גזות סטריליות, תחבושת אלסטית, לויקופלסט"},{"id":"g30","name":"Antiseptic Wipes / Betadine","nameHe":"חומר מחטא (מגבוני אלכוהול / פולידין)","cat":"First Aid","status":"ready","grams":35,"worn":false,"consumable":true,"note":"Sterile alcohol/antiseptic wipes for cleaning scrapes","noteHe":"מגבונים לחים סטריליים לחיטוי פצעים וחתכים"},{"id":"g31","name":"Triple Antibiotic Ointment","nameHe":"משחה אנטיביוטית משולשת (Triple antibiotic)","cat":"First Aid","status":"to_buy","grams":30,"worn":false,"consumable":true,"note":"Infection prevention for cuts & trail abrasions","noteHe":"טיפול ומניעת זיהומים בחתכים ושפשופים"},{"id":"g32","name":"Skin Tac Adhesive Barrier Wipes","nameHe":"מגבוני דבק עור (Skin Tac adhesive wipe)","cat":"First Aid","status":"to_buy","grams":25,"worn":false,"consumable":true,"note":"Keeps moleskin & bandages stuck to sweaty feet","noteHe":"להצמדה מיטבית של תחבושות ומולסקין לעור מזיע"},{"id":"g33","name":"Pain & Fever Relief (Ibuprofen / Paracetamol)","nameHe":"משככי כאבים והורדת חום (Ibuprofen / אקמול)","cat":"First Aid","status":"ready","grams":40,"worn":false,"consumable":true,"note":"Muscle soreness, joints, altitude headaches","noteHe":"לכאבי שרירים, מפרקים, כאבי ראש וגבהים"},{"id":"g34","name":"Aspirin","nameHe":"אספירין (Aspirin)","cat":"First Aid","status":"owned","grams":20,"worn":false,"consumable":true,"note":"Pain relief & emergency backup","noteHe":"לדילול דם וטיפול בכאבים"},{"id":"g35","name":"Antihistamine (Allergy Relief)","nameHe":"אנטיהיסטמין נגד אלרגיות","cat":"First Aid","status":"owned","grams":20,"worn":false,"consumable":true,"note":"Insect stings, skin or respiratory allergic reactions","noteHe":"עקיצות דבורים/חרקים, אלרגיות עור ונשימה"},{"id":"g36","name":"Anti-Diarrheal (Imodium / Stopit)","nameHe":"תרופות לעצירת שלשול (אימודיום / Stopit)","cat":"First Aid","status":"ready","grams":15,"worn":false,"consumable":true,"note":"Rapid GI control on the trail","noteHe":"לשליטה מהירה במקרי שלשול חריף במהלך הטרק"},{"id":"g37","name":"Ear / Eye Drops (Ciprodex)","nameHe":"טיפות אוזניים / עיניים (ציפרודקס / Ciprodex)","cat":"First Aid","status":"owned","grams":25,"worn":false,"consumable":true,"note":"Ear or local eye irritation treatment","noteHe":"דלקות אוזניים וזיהומים מקומיים"},{"id":"g38","name":"Pre-Cut Moleskin Blister Kit (11x)","nameHe":"ערכת שלפוחיות - מולסקין חתוך מראש (11x Moleskin)","cat":"First Aid","status":"to_buy","grams":40,"worn":false,"consumable":true,"note":"Immediate hot-spot & blister protection","noteHe":"הגנה והקלה מיידית על נקודות חיכוך ושלפוחיות בכפות הרגליים"},{"id":"g39","name":"Splinter Picker / Fine Tweezers","nameHe":"שולף קוצים / פינצטה ייעודית (Splinter picker)","cat":"First Aid","status":"owned","grams":15,"worn":false,"consumable":false,"note":"Sterile removal of splinters & thorns","noteHe":"שליפת קוצים וחלקיקים זרים באופן סטרילי"},{"id":"g40","name":"Safety Pins & Mini Scissors","nameHe":"סיכות ביטחון ומספריים קטנות","cat":"First Aid","status":"owned","grams":25,"worn":false,"consumable":false,"note":"Trimming tape/moleskin, drying socks on pack","noteHe":"חיתוך תחבושות, עיגון ציוד ותיקונים קלים"},{"id":"g41","name":"Insect Repellent / Calamine","nameHe":"חומר דוחה יתושים וחרקים (Calamine / יתוש)","cat":"First Aid","status":"owned","grams":55,"worn":false,"consumable":true,"note":"Valley streams & evening bug protection","noteHe":"הגנה מפני חרקים ועקיצות באזורי העמקים והנחלים"},{"id":"g42","name":"Biodegradable Camp Soap / Shampoo","nameHe":"סבון רחצה / שמפו אקולוגי קל","cat":"Hygiene","status":"owned","grams":55,"worn":false,"consumable":true,"note":"Concentrated eco-friendly (e.g. Sea to Summit Pocket Soap)","noteHe":"סבון מרוכז וידידותי לסביבה (כגון Sea to Summit Pocket Soap)"},{"id":"g43","name":"Lightweight Shaving Razor","nameHe":"סכין גילוח","cat":"Hygiene","status":"owned","grams":25,"worn":false,"consumable":false,"note":"Compact travel razor","noteHe":"סכין גילוח קלה לשימוש אישי"},{"id":"g44","name":"Travel Deodorant","nameHe":"דאודורנט קומפקטי","cat":"Hygiene","status":"owned","grams":45,"worn":false,"consumable":true,"note":"Mini lightweight travel stick","noteHe":"גודל נסיעות קטן וקל משקל"},{"id":"g45","name":"Toilet Paper (2 rolls in Ziploc)","nameHe":"נייר טואלט (2 גלילים) בשקית אטומה","cat":"Hygiene","status":"ready","grams":120,"worn":false,"consumable":true,"note":"Mandatory on trail & refuges; waterproof Ziploc","noteHe":"חובה במסלול ובבקתות, ארוז בשקית זיפלוק נגד רטיבות"},{"id":"g46","name":"Hand Sanitizer Gel (Mini)","nameHe":"ג'ל אלכוהול לחיטוי ידיים","cat":"Hygiene","status":"owned","grams":55,"worn":false,"consumable":true,"note":"Pre-meal hygiene on trail","noteHe":"בקבוקון אישי קטן לשמירה על היגיינה לפני אכילה בשטח"},{"id":"g47","name":"Ultralight Dental Kit (Brush, Paste, Floss)","nameHe":"מברשת + משחת שיניים + חוט דנטלי + קיסמים","cat":"Hygiene","status":"ready","grams":65,"worn":false,"consumable":true,"note":"Travel-sized toothbrush, mini paste, floss, picks","noteHe":"ערכת טיפוח שיניים קומפקטית בגודל נסיעות"},{"id":"g48","name":"Alpine Sunscreen SPF 50+","nameHe":"קרם הגנה משמש (SPF 50+)","cat":"Hygiene","status":"owned","grams":90,"worn":false,"consumable":true,"note":"Sweat/water-resistant for intense 2,500m+ UV","noteHe":"עמיד במים ובזיעה, חיוני לקרינה אלפינית מוגברת"},{"id":"g49","name":"SPF Lip Balm","nameHe":"שפתון לחות נגד יובש (עם מקדם הגנה)","cat":"Hygiene","status":"owned","grams":15,"worn":false,"consumable":true,"note":"Wind & high-altitude sun protection","noteHe":"הגנה על השפתיים מרוח יבשה וקרינה חזקה"},{"id":"g50","name":"Biodegradable Wet Wipes","nameHe":"מגבונים לחים מתכלים","cat":"Hygiene","status":"owned","grams":80,"worn":false,"consumable":true,"note":"Quick refresh after long hiking stages","noteHe":"להיגיינה אישית בסיום יום הליכה"},{"id":"g51","name":"Heavy-Duty Ziploc / Trash Bags (3x)","nameHe":"שקיות ניילון אטומות / שקיות אשפה (3 יחידות)","cat":"Hygiene","status":"owned","grams":45,"worn":false,"consumable":false,"note":"Leave No Trace trash pack-out & dry dirty-clothes separation","noteHe":"לפינוי אשפה (Leave No Trace) והפרדת בגדים מלוכלכים"},{"id":"g52","name":"Cat 3-4 Glacier Sunglasses + Reading Glasses","nameHe":"משקפי שמש (קטגוריה 3-4) + משקפי קריאה","cat":"Tech & Nav","status":"ready","grams":75,"worn":true,"consumable":false,"note":"100% UV polarized glare protection off granite & snow","noteHe":"סינון UV 100%, חסימת החזר אור משלג ומסלעים"},{"id":"g53","name":"Smartphone + Charging Cable + Earbuds","nameHe":"טלפון נייד + כבל טעינה + אוזניות","cat":"Tech & Nav","status":"ready","grams":260,"worn":true,"consumable":false,"note":"Runs this offline Carros de Foc app + GPS","noteHe":"טלפון חכם עם סוללה תקינה ואוזניות קלות"},{"id":"g54","name":"Camera + Spare Batteries & Lenses","nameHe":"מצלמה + אביזרים וסוללות נוספות","cat":"Tech & Nav","status":"optional","grams":850,"worn":false,"consumable":false,"note":"Dedicated photography kit for Aigüestortes golden hour & lakes","noteHe":"מצלמה ייעודית לחובבי צילום (או שימוש בסמארטפון)"},{"id":"g55","name":"Power Bank (10,000-20,000mAh)","nameHe":"סוללת גיבוי ניידת (Power Bank 10,000-20,000mAh)","cat":"Tech & Nav","status":"ordered","grams":340,"worn":false,"consumable":false,"note":"Fast-charge reserve for phone, watch & headlamp (outlets limited at huts)","noteHe":"סוללה חזקה ואמינה עם טעינה מהירה לטלפונים ולשעונים"},{"id":"g56","name":"Portable Solar Charger + Cables","nameHe":"מטען סולארי + כבלי חיבור","cat":"Tech & Nav","status":"optional","grams":290,"worn":false,"consumable":false,"note":"Optional sunny-day charging backup","noteHe":"גיבוי לטעינה בימי שמש ארוכים"},{"id":"g57","name":"Alpine Baseplate Compass","nameHe":"מצפן שטח אלפיני","cat":"Tech & Nav","status":"owned","grams":45,"worn":false,"consumable":false,"note":"Zero-battery navigation backup","noteHe":"כלי ניווט בסיסי לגיבוי מלא במקרה של כשל אלקטרוני"},{"id":"g58","name":"Satellite Messenger (Garmin InReach)","nameHe":"מכשיר תקשורת לווייני (GPS / InReach)","cat":"Tech & Nav","status":"ready","grams":115,"worn":true,"consumable":false,"note":"Emergency SOS & off-grid check-ins where cell signal is zero","noteHe":"חיוני לחירום, שליחת אות מצוקה (SOS) ומעקב חי במסלול"},{"id":"g59","name":"Hard 1L Water Bottle (Nalgene)","nameHe":"בקבוק מים קשיח (Nalgene / שווה ערך)","cat":"Tech & Nav","status":"owned","grams":175,"worn":false,"consumable":false,"note":"1L backup bottle for hot tea/electrolytes alongside bladder","noteHe":"בקבוק 1 ליטר למים קרים או חמים בנוסף לשלוקר"},{"id":"g60","name":"Swiss Army Knife / Multi-Tool","nameHe":"אולר שוויצרי / מולטיטול (Multi-tool)","cat":"Tech & Nav","status":"ready","grams":95,"worn":false,"consumable":false,"note":"Blade, scissors, opener & field repairs","noteHe":"להבים, מספריים, פותחן ופצירה לתיקוני שטח"},{"id":"g61","name":"Travel Dice / Playing Cards","nameHe":"קוביות משחק / משחקי קלפים לבקתה","cat":"Tech & Nav","status":"owned","grams":85,"worn":false,"consumable":false,"note":"Evening fun with the 6-person crew at refuges","noteHe":"לבילוי והעברת זמן נעימה בערבים בבקתות"},{"id":"g62","name":"Swimwear (Note: Park lakes restricted)","nameHe":"בגד ים","cat":"Tech & Nav","status":"optional","grams":130,"worn":false,"consumable":false,"note":"Only for permitted streams/sauna outside restricted park lakes","noteHe":"לרחצה באגמים הרריים או בסאונה בבקתות מסוימות"},{"id":"g63","name":"Energy Bars, Electrolytes & Trail Nuts","nameHe":"חטיפי אנרגיה, אלקטרוליטים ואגוזים","cat":"Tech & Nav","status":"to_buy","grams":750,"worn":false,"consumable":true,"note":"Daily quick calories & sodium for steep climbs","noteHe":"תוספת קלורית יומית מהירה ונוחה להליכות מאומצות"},{"id":"g64","name":"Ultralight Metal Camp Mug (Carabiner)","nameHe":"כוס מתכת קלה עם ידית שאקל","cat":"Tech & Nav","status":"ordered","grams":85,"worn":false,"consumable":false,"note":"Clips to pack for trail coffee/tea","noteHe":"כוס אישית לתה/קפה שמתחברת לתרמיל"},{"id":"g65","name":"Offline GPX Tracks & Topo App","nameHe":"קובצי ניווט ומסלולי GPX מעודכנים","cat":"Tech & Nav","status":"ready","grams":0,"worn":false,"consumable":false,"note":"All 9 Carros de Foc GPX stages baked right into this app + Gaia/Komoot backup","noteHe":"הורדת מפות לא מקוונות באפליקציות Gaia GPS / AllTrails / Komoot"},{"id":"g66","name":"Flight Boarding Passes (TLV-BCN) & Bus Transfer","nameHe":"כרטיסי עלייה למטוס ואישורי טיסה","cat":"Docs & Cash","status":"ready","grams":10,"worn":false,"consumable":false,"note":"Barcelona flight + transfer to Espot","noteHe":"כרטיסי טיסה לברצלונה (TLV-BCN) + הסעה/אוטובוס ל-Espot או Boí"},{"id":"g67","name":"Valid Passport (6+ Months Validity)","nameHe":"דרכון בתוקף (מעל 6 חודשים)","cat":"Docs & Cash","status":"ready","grams":45,"worn":false,"consumable":false,"note":"Verify 6+ months remaining past return date for Schengen entry","noteHe":"לוודא תוקף של 6 חודשים לפחות ממועד השיבה (כניסה לספרד/שנגן)"},{"id":"g68","name":"Travel & Mountain Rescue Insurance","nameHe":"פוליסת ביטוח נסיעות וספורט אתגרי","cat":"Docs & Cash","status":"ready","grams":5,"worn":false,"consumable":false,"note":"PassportCard extreme-sport & alpine rescue coverage (Spain SOS: 112)","noteHe":"פוליסת פספורטכארד כולל חילוץ הרים (מוקד חירום בספרד: 112)"},{"id":"g69","name":"Printed + Offline Refuge Confirmations","nameHe":"אישורי הזמנה לבקתות ומלונות","cat":"Docs & Cash","status":"ready","grams":15,"worn":false,"consumable":false,"note":"All 6 nights confirmed for 6 guests (arrive before 19:00)","noteHe":"אישורים מודפסים ושמורים אופליין ל-9 בקתות Carros de Foc (הגעה עד 19:00)"},{"id":"g70","name":"Medical / Vaccination Documentation","nameHe":"תעודת מתחסן / תיעוד רפואי","cat":"Docs & Cash","status":"owned","grams":10,"worn":false,"consumable":false,"note":"EU travel health records","noteHe":"לפי דרישות הבריאות והכניסה בספרד ובאירופה"},{"id":"g71","name":"Travel Wallet (Zero-FX Credit Card, ID, License)","nameHe":"ארנק אישי (כרטיס אשראי, רישיון, ת.ז.)","cat":"Docs & Cash","status":"ready","grams":70,"worn":true,"consumable":false,"note":"International card + personal IDs","noteHe":"כרטיס אשראי בינלאומי ללא עמלות המרה ותעודות מזהות"},{"id":"g72","name":"Printed Editorial Alpina 1:25,000 Map + Case","nameHe":"מפות טופוגרפיות מודפסות + כיסוי נגד גשם","cat":"Docs & Cash","status":"owned","grams":110,"worn":false,"consumable":false,"note":"Aigüestortes & Carros de Foc waterproof paper topo map","noteHe":"מפת Carros de Foc / שמורת Aigüestortes בקנה מידה 1:25,000 (Editorial Alpina)"},{"id":"g73","name":"Cash: €500 Euros (Small Bills)","nameHe":"כסף מזומן: 500 אירו (€)","cat":"Docs & Cash","status":"to_buy","grams":20,"worn":false,"consumable":false,"note":"Essential! Refuges (€60-72/night) are mostly CASH ONLY except Amitges","noteHe":"חיוני לבקתות ב-Carros de Foc (כ-€60-€72 ללילה); רוב הבקתות מקבלות מזומן בלבד (מלבד Amitges)"},{"id":"g74","name":"Carros de Foc Forfait (€40) + EU Type C/F Adapter","nameHe":"כרטיס החתמה (Forfait) + מתאם חשמל Type C/F","cat":"Docs & Cash","status":"to_buy","grams":65,"worn":false,"consumable":false,"note":"Official refuge stamp card + Spain wall plug adapter","noteHe":"כרטיס החתמה רשמי לבקתות (כ-€40) ומתאם שקע אירופאי Type C/F לספרד"},{"id":"g75","name":"Waterproof Pocket Notebook & Pen","nameHe":"עט ופנקס רשימות קטן","cat":"Docs & Cash","status":"owned","grams":55,"worn":false,"consumable":false,"note":"Trail log, pass times & photography notes","noteHe":"לרישום הערות, זמני מעבר ומידע שימושי בשטח"}];
+
+const I18N = {
+  en: {
+    hdr_title: 'Carros de Foc',
+    hdr_sub: 'Aigüestortes · Jul 29 – Aug 4, 2027 · 6 Guests',
+    offline_txt: '9 GPX Offline',
+    nav_route: 'Route', nav_pace: 'Pace', nav_refuges: 'Refuges', nav_gear: 'Gear', nav_field: 'Field',
+    nav_route_long: 'Route & Map', nav_pace_long: 'Pace & ETA', nav_refuges_long: 'Refuges (6 Guests)', nav_gear_long: 'Gear & Weight', nav_field_long: 'Field & SOS',
+    kpi_loop: '7-Day Loop', kpi_ascent: 'Total Ascent', kpi_peak: 'Max Pass', kpi_moving: 'Moving Est.',
+    day: 'Day', focus_day: 'Focus', full_loop: 'All Loop',
+    leg_open: 'Open/Booked', leg_closed: 'Closed', leg_col: 'Pass/Col', leg_photo: 'Photo Spot',
+    tap_refuge: 'Tap pin to inspect',
+    ele_title: 'Elevation', ele_stage: 'Stage', ele_loop: '7-Day',
+    photo_title: '📷 Photo Spots', photo_day: 'This Day', photo_all: 'All 13',
+    shot_todo: 'Mark Shot', shot_done: 'Shot ✓',
+    dist: 'Distance', elev: 'Elevation', moving: 'Moving', trail_tip: 'Trail Tip:',
+    est_water: 'Est. Water:', burn: 'Burn:',
+    pace_title: 'Hiking Pace & Load Settings', reset: 'Reset',
+    pace_start: 'Morning Start Time', pace_flat: 'Flat Walking Speed', pace_climb: 'Alpine Climb Rate',
+    pace_desc: 'Descent Rate', pace_breaks: 'Breaks & Photo Stops / Day', pace_pack: 'Pack Weight Load Factor',
+    pack_light: 'Light (<7kg)', pack_std: 'Std (8-10kg)', pack_heavy: 'Heavy (11kg+)',
+    pace_note: 'Uses Swiss Alpine Club (DIN 33466) horizontal + vertical hiking time. Refuge dinner curfew is <strong>19:00</strong>.',
+    eta_title: '7-Day ETA Timetable', moving_unit: 'moving',
+    eta_safe: 'Before 19:00', eta_tight: 'Tight', eta_late: 'Late (>18:30!)',
+    ref_title: '6-Night Refuge Booking Tracker', ref_sub: 'Tap any status badge to update (Closed → Open → Booked → Paid)',
+    ref_portal: 'Open Carros de Foc Reservations Portal ↗',
+    night: 'Night', card_ok: '💳 Card OK', cash_pref: '💶 Cash Preferred',
+    ref_note_ph: 'Add booking confirmation #, deposit paid, or meal preference...',
+    bud_title: '€ Cash & Group Budget Calculator', bud_cash_badge: 'Mostly Cash-Only',
+    bud_guests: 'Guests', bud_rate: 'Nightly Rate (€)', bud_extras: 'Daily Extras (€)', bud_forfait: 'Forfait Card (€)',
+    bud_pp_total: 'Per Person Total', bud_pp_cash: 'Cash to Carry / Person',
+    stamp_title: 'Digital Forfait Stamp Card', stamp_sub: 'Tap each refuge as you collect its official ink stamp along the trail.', stamped: 'stamped',
+    gear_title: 'Pack Weight & Prep Status', gear_sub: 'Imported from your 75-item Carros de Foc gear matrix',
+    wt_base: 'Base Pack', wt_total: 'Pack + Food/2L', wt_worn: 'Worn on Body', wt_tobuy: 'To Buy Left',
+    gear_hint: 'Tap grams to edit · Tap status to cycle', add_btn: '+ Add', save: 'Save', cancel: 'Cancel',
+    search_ph: 'Search gear (e.g. liner, merino, cash, InReach)...', new_item_ph: 'Item name',
+    packed_lbl: 'packed', worn_tag: 'Worn', cons_tag: 'Consumable', no_match: 'No gear items match this filter.',
+    wm_title: 'Edit Item Weight', wm_grams: 'Weight in grams (g)', wm_save: 'Save Weight',
+    cd_title: 'Trek Countdown', cd_date: 'Jul 29, 2027', days: 'Days', weeks: 'Weeks', hours: 'Hours',
+    sos_title: 'Mountain SOS & Live GPS Radar', sos_112: 'Spain 112',
+    btn_locate: 'Locate Me (GPS)', btn_sim: 'Simulate Contraix Pass', btn_copy_sos: 'Copy SOS Text',
+    sos_idle: 'GPS idle. Works <strong>100% offline</strong> via phone GPS chip on the trail. Tap <strong>Simulate Contraix Pass</strong> to preview proximity radar.',
+    nearest_huts: 'Nearest Refuges (straight-line):',
+    bak_title: 'Offline Data Backup', bak_sub: 'Saved on device',
+    bak_desc: 'Export your refuge notes, gear edits, photo checks, and stamps to a JSON file.',
+    bak_export: 'Export JSON', bak_import: 'Import JSON', bak_reset: 'Reset Defaults', bak_confirm: 'Tap again to confirm',
+    rules_title: 'Carros de Foc Trail Rules', phr_title: 'Pyrenees Refuge Phrasebook', phr_sub: 'Spanish / Catalan',
+    cats: { All:'All', Hardware:'Hardware', Clothing:'Clothing', 'Sleep & Hut':'Sleep & Hut', 'First Aid':'First Aid', Hygiene:'Hygiene', 'Tech & Nav':'Tech & Nav', 'Docs & Cash':'Docs & Cash' },
+    gstatus: { to_buy:'To Buy', ordered:'Ordered', owned:'Owned', ready:'Ready', optional:'Optional' },
+    rstatus: { closed:'Closed', open:'Open (6 Beds)', booked:'Booked', paid:'Paid ✓' },
+    rules: [
+      '<strong>19:00 Dinner Curfew:</strong> All refuges serve dinner strictly at 19:00. Call ahead if delayed.',
+      '<strong>Cash Only:</strong> Carry ~€500 in small bills. Only <strong>Amitges</strong> reliably takes cards.',
+      '<strong>Mandatory Hut Kit:</strong> Sleeping bag liner (blankets provided) and indoor slippers/sandals.',
+      '<strong>No Lake Swimming:</strong> Swimming and bivouacking are prohibited inside Aigüestortes National Park.',
+      '<strong>Afternoon Storms:</strong> Pyrenean thunderstorms build fast after 14:00 — cross high cols like <strong>Contraix (2,746m)</strong> before noon.',
+      '<strong>Emergency Rescue:</strong> Dial <strong>112</strong> (GRAE / Bombers de la Generalitat) or trigger Garmin InReach SOS.'
+    ],
+    phrases: [
+      ['We have a reservation for 6', 'Tenemos reserva para 6'],
+      ['Half board / Picnic lunch', 'Media pensión / Picnic'],
+      ['Can you stamp our Forfait?', '¿Puede sellar el Forfait?'],
+      ['Is this drinking water?', '¿Es agua potable?'],
+      ['Weather forecast for tomorrow?', '¿Previsión del tiempo mañana?'],
+      ['Is Coll de Contraix clear of snow?', '¿Hay nieve en el Coll de Contraix?'],
+      ['We need mountain rescue', 'Necesitamos rescate de montaña'],
+      ['Thank you very much!', 'Moltes gràcies / Muchas gracias']
+    ]
+  },
+  he: {
+    hdr_title: 'מרכבות האש · Carros de Foc',
+    hdr_sub: 'איגואסטורטס · 29 ביולי – 4 באוגוסט 2027 · 6 מטיילים',
+    offline_txt: '9 GPX אופליין',
+    nav_route: 'מסלול', nav_pace: 'קצב', nav_refuges: 'בקתות', nav_gear: 'ציוד', nav_field: 'שטח',
+    nav_route_long: 'מסלול ומפה', nav_pace_long: 'קצב וזמני הגעה', nav_refuges_long: 'בקתות (6 אורחים)', nav_gear_long: 'ציוד ומשקל', nav_field_long: 'שטח וחירום',
+    kpi_loop: 'אורך המסלול', kpi_ascent: 'טיפוס מצטבר', kpi_peak: 'שיא גובה', kpi_moving: 'שעות הליכה',
+    day: 'יום', focus_day: 'מיקוד יום', full_loop: 'כל המסלול',
+    leg_open: 'פתוחה/הוזמנה', leg_closed: 'סגורה', leg_col: 'מעבר הרים', leg_photo: 'נקודת צילום',
+    tap_refuge: 'הקישו על נקודה במפה',
+    ele_title: 'פרופיל גובה', ele_stage: 'יום נוכחי', ele_loop: '7 ימים',
+    photo_title: '📷 נקודות צילום', photo_day: 'ליום זה', photo_all: 'כל 13',
+    shot_todo: 'סמן שצולם', shot_done: 'צולם ✓',
+    dist: 'מרחק', elev: 'גובה', moving: 'זמן הליכה', trail_tip: 'טיפ לשטח:',
+    est_water: 'מים מומלץ:', burn: 'שריפה:',
+    pace_title: 'הגדרות קצב הליכה ומשקל', reset: 'איפוס',
+    pace_start: 'שעת יציאה בבוקר', pace_flat: 'מהירות הליכה במישור', pace_climb: 'קצב טיפוס אלפיני',
+    pace_desc: 'קצב ירידה', pace_breaks: 'עצירות וצילום ביום', pace_pack: 'עומס משקל תרמיל',
+    pack_light: 'קל (<7 ק״ג)', pack_std: 'רגיל (8-10)', pack_heavy: 'כבד (11+)',
+    pace_note: 'מבוסס נוסחת המועדון האלפיני השוויצרי (DIN 33466). ארוחת הערב בבקתות מוגשת ב-<strong>19:00</strong>.',
+    eta_title: 'לו״ז הגעה ל-7 ימים', moving_unit: 'הליכה',
+    eta_safe: 'לפני 19:00', eta_tight: 'גבולי', eta_late: 'מאוחר (>18:30!)',
+    ref_title: 'מעקב הזמנות ל-6 לילות', ref_sub: 'הקישו על סטטוס כדי לעדכן (סגורה → פתוחה → הוזמנה → שולמה)',
+    ref_portal: 'פתח את פורטל ההזמנות הרשמי ↗',
+    night: 'לילה', card_ok: '💳 אשראי תקין', cash_pref: '💶 מזומן בלבד/מועדף',
+    ref_note_ph: 'הוסיפו מספר אישור הזמנה, מקדמה או העדפת ארוחות...',
+    bud_title: 'מחשבון תקציב ומזומן (€)', bud_cash_badge: 'בעיקר מזומן',
+    bud_guests: 'מטיילים', bud_rate: 'לילה לאדם (€)', bud_extras: 'תוספות ליום (€)', bud_forfait: 'כרטיס החתמה (€)',
+    bud_pp_total: 'סה״כ לאדם', bud_pp_cash: 'מזומן לשאת לאדם',
+    stamp_title: 'כרטיס החתמה דיגיטלי (Forfait)', stamp_sub: 'הקישו על כל בקתה לאחר איסוף החותמת הרשמית במסלול.', stamped: 'הוחתמו',
+    gear_title: 'משקל תרמיל ומוכנות ציוד', gear_sub: 'מיובא מרשימת 75 פריטי הציוד שלך לטרק',
+    wt_base: 'משקל בסיס', wt_total: 'תרמיל + אוכל/2L', wt_worn: 'על הגוף', wt_tobuy: 'לרכישה',
+    gear_hint: 'הקישו על גרם לעריכה · הקישו על סטטוס לשינוי', add_btn: '+ הוסף', save: 'שמור', cancel: 'ביטול',
+    search_ph: 'חיפוש ציוד (ליינר, מרינו, מזומן, InReach)...', new_item_ph: 'שם הפריט',
+    packed_lbl: 'נארזו', worn_tag: 'על הגוף', cons_tag: 'מתכלה', no_match: 'אין פריטים התואמים לסינון.',
+    wm_title: 'עריכת משקל פריט', wm_grams: 'משקל בגרמים (g)', wm_save: 'שמור משקל',
+    cd_title: 'ספירה לאחור לטרק', cd_date: '29 ביולי 2027', days: 'ימים', weeks: 'שבועות', hours: 'שעות',
+    sos_title: 'חירום הרים ומכ״ם GPS אופליין', sos_112: 'ספרד 112',
+    btn_locate: 'אתר אותי (GPS)', btn_sim: 'סימולציית מעבר קונטרייקס', btn_copy_sos: 'העתק הודעת SOS',
+    sos_idle: 'ה-GPS ממתין. עובד <strong>100% אופליין</strong> דרך שבב ה-GPS בטלפון. הקישו <strong>סימולציית מעבר קונטרייקס</strong> לתצוגה מקדימה.',
+    nearest_huts: 'בקתות קרובות ביותר (קו אווירי):',
+    bak_title: 'גיבוי נתונים אופליין', bak_sub: 'שמור על המכשיר',
+    bak_desc: 'ייצאו את הערות הבקתות, עריכות הציוד, תמונות שצולמו וחותמות לקובץ JSON.',
+    bak_export: 'ייצוא JSON', bak_import: 'ייבוא JSON', bak_reset: 'איפוס ברירות מחדל', bak_confirm: 'הקישו שוב לאישור',
+    rules_title: 'כללי הטרק והבקתות', phr_title: 'שיחון מהיר לבקתות בפירנאים', phr_sub: 'ספרדית / קטלאנית',
+    cats: { All:'הכל', Hardware:'ציוד חובה', Clothing:'ביגוד', 'Sleep & Hut':'לינה ובקתות', 'First Aid':'עזרה ראשונה', Hygiene:'היגיינה', 'Tech & Nav':'טכנולוגיה וניווט', 'Docs & Cash':'מסמכים וכסף' },
+    gstatus: { to_buy:'לרכישה', ordered:'הוזמן', owned:'ברשותי', ready:'נבדק ותקין', optional:'אופציונלי' },
+    rstatus: { closed:'סגורה', open:'פתוחה (6 מיטות)', booked:'הוזמנה', paid:'שולמה ✓' },
+    rules: [
+      '<strong>ארוחת ערב ב-19:00:</strong> הארוחה בבקתות מוגשת בדיוק ב-19:00. יש לעדכן טלפונית במקרה של עיכוב.',
+      '<strong>מזומן בלבד:</strong> הביאו ~€500 בשטרות קטנים. רק בקתת <strong>אמיטג׳ס</strong> מקבלת אשראי באמינות.',
+      '<strong>ציוד חובה לבקתות:</strong> ליינר לשק שינה (שמיכות מסופקות) ונעלי בית/סנדלים — אסור להיכנס בנעלי הרים.',
+      '<strong>איסור רחצה באגמים:</strong> רחצה ולינת שטח אסורות בתוך שמורת איגואסטורטס.',
+      '<strong>סופות אחה״צ:</strong> סופות רעמים בפירנאים מתפתחות מהר אחרי 14:00 — חצו מעברים כמו <strong>קונטרייקס (2,746 מ׳)</strong> לפני הצהריים.',
+      '<strong>חילוץ חירום:</strong> חייגו <strong>112</strong> (יחידת חילוץ ההרים GRAE) או הפעילו SOS ב-Garmin InReach.'
+    ],
+    phrases: [
+      ['יש לנו הזמנה ל-6 אנשים', 'Tenemos reserva para 6'],
+      ['חצי פנסיון / ארוחת צהריים לשטח', 'Media pensión / Picnic'],
+      ['אפשר להחתים את כרטיס ה-Forfait?', '¿Puede sellar el Forfait?'],
+      ['האם אלו מי שתייה?', '¿Es agua potable?'],
+      ['מה תחזית מזג האוויר למחר?', '¿Previsión del tiempo mañana?'],
+      ['האם יש שלג במעבר קונטרייקס?', '¿Hay nieve en el Coll de Contraix?'],
+      ['אנחנו צריכים חילוץ הרים', 'Necesitamos rescate de montaña'],
+      ['תודה רבה!', 'Moltes gràcies / Muchas gracias']
+    ]
+  }
+};
+
+const DAYS = [
+  {
+    day: 1, date: "Thu, Jul 29", dateHe: "ה׳, 29 ביולי", shortDate: "Jul 29", shortDateHe: "29.7",
+    from: "Prat de Pierró / Espot", fromHe: "פראט דה פיירו / אספוט", to: "Refugi d'Amitges", toHe: "בקתת אמיטג׳ס",
+    hasVariants: true,
+    variants: [
+      { key: "day1_1", label: "1.1 Prat de Pierró", labelHe: "1.1 פראט דה פיירו", sub: "Taxi drop · 8.95 km", subHe: "מונית 4x4 · 8.95 ק״מ" },
+      { key: "day1_2", label: "1.2 Full from Espot", labelHe: "1.2 עלייה מלאה מאספוט", sub: "Valley start · 12.58 km", subHe: "מהכפר · 12.58 ק״מ" }
+    ],
+    passName: "Refugi d'Amitges Balcony", passNameHe: "מרפסת אמיטג׳ס וצריחי הגרניט",
+    highlights: "Climbs past emerald Estany de Sant Maurici (1,910m) and waterfalls toward the iconic twin granite spires of Agulles d'Amitges.",
+    highlightsHe: "טיפוס לצד אגם סנט מאוריסי (1,910 מ׳) ומפל רטרה עד לצריחי הגרניט המפורסמים של מחטי אמיטג׳ס.",
+    tip: "Option 1.1 uses the 4x4 park taxi from Espot to Prat de Pierró, saving 3.6 km and +314m on Day 1. Amitges is the only hut that reliably accepts cards.",
+    tipHe: "חלופה 1.1 עם מונית הג׳יפ מאספוט חוסכת 3.6 ק״מ ו-314 מ׳ טיפוס ביום הראשון. אמיטג׳ס היא הבקתה היחידה שמקבלת אשראי באמינות."
+  },
+  {
+    day: 2, date: "Fri, Jul 30", dateHe: "ו׳, 30 ביולי", shortDate: "Jul 30", shortDateHe: "30.7",
+    from: "Refugi d'Amitges", fromHe: "בקתת אמיטג׳ס", to: "Refugi de Colomèrs", toHe: "בקתת קולומרס",
+    trackKey: "day2", passName: "Port de Ratera (2,592m)", passNameHe: "מעבר פורט דה רטרה (2,592 מ׳)",
+    highlights: "Crosses Port de Ratera, drops into the Saboredo cirque (pass-through Refugi de Saboredo at 2,299m for a Forfait stamp & coffee!), then traverses past glacial tarns to Colomèrs.",
+    highlightsHe: "חציית פורט דה רטרה, ירידה לעמק סבורדו (עצירת קפה וחותמת בבקתת סבורדו בגובה 2,299 מ׳) ומעבר בין אגמי קרחון לקולומרס.",
+    tip: "Great coffee & stamp stop at Refugi de Saboredo roughly halfway through the stage.",
+    tipHe: "עצירה נהדרת לקפה וחותמת Forfait בבקתת סבורדו בערך בחצי הדרך."
+  },
+  {
+    day: 3, date: "Sat, Jul 31", dateHe: "ש׳, 31 ביולי", shortDate: "Jul 31", shortDateHe: "31.7",
+    from: "Refugi de Colomèrs", fromHe: "בקתת קולומרס", to: "Refugi Ventosa i Calvell", toHe: "בקתת ונטוסה אי קאלוול",
+    hasVariants: true,
+    variants: [
+      { key: "day3", label: "3.0 Direct · Port de Caldes", labelHe: "3.0 ישיר · פורט דה קאלדס", sub: "Recovery · 5.94 km", subHe: "יום קליל · 5.94 ק״מ" },
+      { key: "day3_1", label: "3.1 Via Restanca", labelHe: "3.1 דרך בקתת רסטנקה", sub: "Big loop · 12.64 km", subHe: "אתגרי · 12.64 ק״מ" }
+    ],
+    passName: "Port de Caldes / Coll de Tumeneia", passNameHe: "פורט דה קאלדס / קול דה טומניה",
+    highlights: "Direct option crosses Port de Caldes (2,566m) through granite lake basins. Extended 3.1 drops to Refugi de la Restanca (2,010m) before tackling steep Coll de Tumeneia (2,605m).",
+    highlightsHe: "המסלול הישיר חוצה את פורט דה קאלדס (2,566 מ׳) בין אגמים. חלופה 3.1 יורדת לבקתת רסטנקה ומטפסת את מעבר טומניה התלול (2,605 מ׳).",
+    tip: "Save legs on 3.0 if weather looks unstable or ahead of Day 4's massive Coll de Contraix crux!",
+    tipHe: "מומלץ לבחור ב-3.0 הקצר כדי לשמור כוח לקראת יום 4 המאתגר במעבר קונטרייקס!"
+  },
+  {
+    day: 4, date: "Sun, Aug 1", dateHe: "א׳, 1 באוגוסט", shortDate: "Aug 1", shortDateHe: "1.8",
+    from: "Refugi Ventosa i Calvell", fromHe: "בקתת ונטוסה", to: "Refugi d'Estany Llong", toHe: "בקתת אסטני לונג",
+    trackKey: "day4", passName: "Coll de Contraix (2,746m)", passNameHe: "מעבר קול דה קונטרייקס (2,746 מ׳)",
+    highlights: "The legendary queen stage & highest pass of Carros de Foc! Granite boulder field climb to 2,746m overlooking Estany de Contraix, followed by a steep, rocky 760m descent to peaceful Estany Llong.",
+    highlightsHe: "יום השיא האגדי של הטרק! טיפוס בשדה בולדרי גרניט אל המעבר הגבוה ביותר (2,746 מ׳) וירידה תלולה של 760 מ׳ אל אסטני לונג השלו.",
+    tip: "Start early (07:00-07:30) to clear Coll de Contraix well before afternoon clouds. Trekking poles & careful footing are vital on the granite slabs.",
+    tipHe: "צאו מוקדם (07:00–07:30) כדי לחצות את קונטרייקס לפני ענני הצהריים. מקלות הליכה וזהירות על הבולדרים חיוניים."
+  },
+  {
+    day: 5, date: "Mon, Aug 2", dateHe: "ב׳, 2 באוגוסט", shortDate: "Aug 2", shortDateHe: "2.8",
+    from: "Refugi d'Estany Llong", fromHe: "בקתת אסטני לונג", to: "Refugi Colomina", toHe: "בקתת קולומינה",
+    trackKey: "day5", passName: "Collada de Dellui (2,573m)", passNameHe: "מעבר קולאדה דה דלוי (2,573 מ׳)",
+    highlights: "Climbs through pine forest to high Collada de Dellui, then cruises along the scenic old hydro-electric narrow-gauge railway (Carrilet) balcony past Estany Tort & Estany de Mar.",
+    highlightsHe: "טיפוס ביער אורנים אל קולאדה דה דלוי והליכה מרהיבה לאורך תוואי מסילת הרכבת הישנה (הקרילט) מעל אגמי עמק פוסקה.",
+    tip: "Longer distance (11.4 km) with steady climbing — refill water before ascending toward Dellui.",
+    tipHe: "יום ארוך יחסית (11.4 ק״מ) עם טיפוס ממושך — מלאו מים לפני העלייה לדלוי."
+  },
+  {
+    day: 6, date: "Tue, Aug 3", dateHe: "ג׳, 3 באוגוסט", shortDate: "Aug 3", shortDateHe: "3.8",
+    from: "Refugi Colomina", fromHe: "בקתת קולומינה", to: "Refugi Josep Maria Blanc", toHe: "בקתת ז׳וזפ מריה בלנק",
+    trackKey: "day6", passName: "Coll de Saburó (2,666m)", passNameHe: "מעבר קול דה סבורו (2,666 מ׳)",
+    highlights: "High alpine granite ridge over Pas de l'Ós and Coll de Saburó with sweeping views of the Pallars lakes, finishing on the dramatic rocky peninsula of Refugi Josep Maria Blanc.",
+    highlightsHe: "רכס גרניט אלפיני גבוה דרך מעבר הדוב וקול דה סבורו עם נופים פנורמיים של אגמי פאיירס, וסיום בחצי האי המרשים של בקתת JM Blanc.",
+    tip: "Arguably the most photogenic sunset refuge on the circuit — keep your camera ready at Estany Tort de Peguera!",
+    tipHe: "כנראה הבקתה הפוטוגנית ביותר לשקיעה בכל הטרק — הכינו מצלמה ליד האגם!"
+  },
+  {
+    day: 7, date: "Wed, Aug 4", dateHe: "ד׳, 4 באוגוסט", shortDate: "Aug 4", shortDateHe: "4.8",
+    from: "Refugi Josep Maria Blanc", fromHe: "בקתת JM בלנק", to: "Espot", toHe: "אספוט (Espot)",
+    trackKey: "day7", passName: "Val de Peguera Descent", passNameHe: "ירידת עמק פגוארה",
+    highlights: "Celebratory final descent (-1,014m) through fragrant mountain pine forests back into the charming village of Espot to close the Carros de Foc loop!",
+    highlightsHe: "ירידת סיום חגיגית (-1,014 מ׳) בתוך יערות אורנים ריחניים חזרה לכפר אספוט לסגירת מעגל מרכבות האש!",
+    tip: "Reduce knee strain with trekking poles set slightly longer; celebrate with a hot meal in Espot.",
+    tipHe: "האריכו מעט את מקלות ההליכה כדי להקל על הברכיים בירידה הארוכה — וחגגו בארוחה חמה באספוט!"
+  }
+];
+
+const DEFAULT_REFUGES = [
+  { id:"amitges", night:1, name:"Refugi d'Amitges", nameHe:"בקתת אמיטג׳ס (Amitges)", date:"Thu, 29 Jul 2027", dateHe:"ה׳, 29.7.2027", ele:2365, lat:42.59671, lon:0.98458, status:"open", card:true, detail:"6 beds confirmed (F/B & H/B) · Checked 10 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 10.12.2026", note:"" },
+  { id:"colomers", night:2, name:"Refugi de Colomèrs", nameHe:"בקתת קולומרס (Colomèrs)", date:"Fri, 30 Jul 2027", dateHe:"ו׳, 30.7.2027", ele:2135, lat:42.62424, lon:0.92059, status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
+  { id:"ventosa", night:3, name:"Refugi Ventosa i Calvell", nameHe:"בקתת ונטוסה (Ventosa)", date:"Sat, 31 Jul 2027", dateHe:"ש׳, 31.7.2027", ele:2211, lat:42.60530, lon:0.87739, status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
+  { id:"estany_llong", night:4, name:"Refugi d'Estany Llong", nameHe:"בקתת אסטני לונג (Estany Llong)", date:"Sun, 1 Aug 2027", dateHe:"א׳, 1.8.2027", ele:1985, lat:42.57259, lon:0.94236, status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
+  { id:"colomina", night:5, name:"Refugi Colomina (FEEC)", nameHe:"בקתת קולומינה (Colomina)", date:"Mon, 2 Aug 2027", dateHe:"ב׳, 2.8.2027", ele:2417, lat:42.51947, lon:1.00129, status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
+  { id:"jm_blanc", night:6, name:"Refugi Josep Maria Blanc", nameHe:"בקתת ז׳וזפ מריה בלנק (JM Blanc)", date:"Tue, 3 Aug 2027", dateHe:"ג׳, 3.8.2027", ele:2316, lat:42.54568, lon:1.04404, status:"open", card:false, detail:"6 beds confirmed (F/B & H/B) · Checked 10 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 10.12.2026", note:"" }
+];
+
+const ALL_MAP_NODES = [
+  { id:"espot", name:"Espot", ele:1316, lat:42.57628, lon:1.08848, type:"town", dayIdx:6 },
+  { id:"pietro", name:"Prat de Pierró", ele:1634, lat:42.58458, lon:1.04817, type:"start", dayIdx:0 },
+  { id:"amitges", name:"Amitges", ele:2365, lat:42.59671, lon:0.98458, type:"hut", dayIdx:0 },
+  { id:"saboredo", name:"Saboredo", ele:2299, lat:42.62106, lon:0.96340, type:"pass_hut", dayIdx:1 },
+  { id:"colomers", name:"Colomèrs", ele:2135, lat:42.62424, lon:0.92059, type:"hut", dayIdx:1 },
+  { id:"restanca", name:"Restanca", ele:2010, lat:42.63460, lon:0.85472, type:"pass_hut", dayIdx:2 },
+  { id:"ventosa", name:"Ventosa", ele:2211, lat:42.60530, lon:0.87739, type:"hut", dayIdx:2 },
+  { id:"estany_llong", name:"Estany Llong", ele:1985, lat:42.57259, lon:0.94236, type:"hut", dayIdx:3 },
+  { id:"colomina", name:"Colomina", ele:2417, lat:42.51947, lon:1.00129, type:"hut", dayIdx:4 },
+  { id:"jm_blanc", name:"JM Blanc", ele:2316, lat:42.54568, lon:1.04404, type:"hut", dayIdx:5 }
+];
+
+const STAMP_LIST = [
+  { id:"amitges", name:"Amitges", nameHe:"אמיטג׳ס", ele:"2,365m" },
+  { id:"saboredo", name:"Saboredo", nameHe:"סבורדו", ele:"2,299m" },
+  { id:"colomers", name:"Colomèrs", nameHe:"קולומרס", ele:"2,135m" },
+  { id:"restanca", name:"Restanca", nameHe:"רסטנקה", ele:"2,010m" },
+  { id:"ventosa", name:"Ventosa", nameHe:"ונטוסה", ele:"2,211m" },
+  { id:"estany_llong", name:"Estany Llong", nameHe:"אסטני לונג", ele:"1,985m" },
+  { id:"colomina", name:"Colomina", nameHe:"קולומינה", ele:"2,417m" },
+  { id:"jm_blanc", name:"JM Blanc", nameHe:"JM בלנק", ele:"2,316m" }
+];
+
+const STORAGE_KEY = 'cdf_companion_v2';
+const defaultState = {
+  lang: 'en',
+  activeTab: 'route', selectedDay: 0, day1Variant: 'day1_1', day3Variant: 'day3', zoomFocus: false,
+  showPhotos: true, photoScope: 'day', selectedPhotoId: null, shotsTaken: {},
+  pace: { startMin: 450, flatSpeed: 3.8, climbRate: 380, descRate: 500, breaksMin: 60, packFactor: 1.05 },
+  refuges: DEFAULT_REFUGES.map(r => ({...r})),
+  stamps: {}, budget: { guests: 6, nightRate: 68, extras: 16, forfait: 40 },
+  gear: DEFAULT_GEAR.map(g => ({...g, packed: false})),
+  gearStatusFilter: 'all', gearCatFilter: 'All', eleMode: 'day'
+};
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('cdf_companion_v1');
+    if (!raw) return clone(defaultState);
+    const parsed = JSON.parse(raw);
+    const mergedRefuges = parsed.refuges && parsed.refuges.length === 6
+      ? DEFAULT_REFUGES.map((dr, i) => ({ ...dr, status: parsed.refuges[i].status || dr.status, note: parsed.refuges[i].note || '' }))
+      : clone(defaultState.refuges);
+    let mergedGear = clone(defaultState.gear);
+    if (Array.isArray(parsed.gear) && parsed.gear.length) {
+      const byId = Object.fromEntries(DEFAULT_GEAR.map(g => [g.id, g]));
+      mergedGear = parsed.gear.map(pg => ({ ...(byId[pg.id] || {}), ...pg }));
+    }
+    return {
+      ...clone(defaultState), ...parsed,
+      pace: { ...defaultState.pace, ...(parsed.pace || {}) },
+      budget: { ...defaultState.budget, ...(parsed.budget || {}) },
+      refuges: mergedRefuges, gear: mergedGear
+    };
+  } catch (e) { return clone(defaultState); }
+}
+
+let state = loadState();
+let scrubIndex = null;
+let liveGps = null;
+let mapHitTargets = [];
+let photoHitTargets = [];
+
+function t(key) { return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key; }
+function isHe() { return state.lang === 'he'; }
+function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {} }
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+function applyLanguage() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = isHe() ? 'rtl' : 'ltr';
+  document.getElementById('langToggleBtn').textContent = isHe() ? 'EN' : 'עב';
+  document.getElementById('hdrTitle').textContent = t('hdr_title');
+  document.getElementById('hdrSub').textContent = t('hdr_sub');
+  document.getElementById('offlineBadgeTxt').textContent = t('offline_txt');
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    if (I18N[state.lang][k]) el.textContent = t(k);
+  });
+  document.getElementById('paceFootnote').innerHTML = t('pace_note');
+  document.getElementById('gearSearch').placeholder = t('search_ph');
+  document.getElementById('newGearName').placeholder = t('new_item_ph');
+
+  // Populate selects in Add Gear form
+  const catSel = document.getElementById('newGearCat');
+  const prevCat = catSel.value || 'Hardware';
+  catSel.innerHTML = ['Hardware','Clothing','Sleep & Hut','First Aid','Hygiene','Tech & Nav','Docs & Cash']
+    .map(c => `<option value="${c}">${I18N[state.lang].cats[c]}</option>`).join('');
+  catSel.value = prevCat;
+
+  const stSel = document.getElementById('newGearStatus');
+  const prevSt = stSel.value || 'to_buy';
+  stSel.innerHTML = ['to_buy','ordered','owned','ready','optional']
+    .map(s => `<option value="${s}">${I18N[state.lang].gstatus[s]}</option>`).join('');
+  stSel.value = prevSt;
+
+  renderRouteTab();
+  renderPace();
+  renderRefuges();
+  renderGear();
+  renderField();
+}
+
+document.getElementById('langToggleBtn').addEventListener('click', () => {
+  state.lang = isHe() ? 'en' : 'he';
+  saveState();
+  applyLanguage();
+  showToast(isHe() ? 'ממשק עברית הופעל' : 'Switched to English');
+});
+
+function getTrackKeyForDay(dayIdx) { return dayIdx === 0 ? state.day1Variant : dayIdx === 2 ? state.day3Variant : DAYS[dayIdx].trackKey; }
+function getTrackForDay(dayIdx) { return TRACKS[getTrackKeyForDay(dayIdx)]; }
+
+function getActiveElevationSeries() {
+  if (state.eleMode === 'day') {
+    const tr = getTrackForDay(state.selectedDay);
+    return { mode:'day', km:tr.km, minEle:tr.minEle, maxEle:tr.maxEle, peak:tr.peak, startEle:tr.startEle, endEle:tr.endEle, pts:tr.pts.map(p => [p[0],p[1],p[2],p[3],state.selectedDay]), daySplits:[] };
+  }
+  let offset = 0, allPts = [], minE = Infinity, maxE = -Infinity, peak = { km:0, ele:0, lat:0, lon:0 };
+  const splits = [];
+  DAYS.forEach((d, idx) => {
+    const tr = getTrackForDay(idx);
+    if (idx > 0) splits.push({ km: offset, label: 'D' + d.day });
+    tr.pts.forEach((p, pi) => {
+      if (idx > 0 && pi === 0) return;
+      const cKm = +(offset + p[3]).toFixed(2);
+      allPts.push([p[0], p[1], p[2], cKm, idx]);
+      if (p[2] < minE) minE = p[2];
+      if (p[2] > maxE) { maxE = p[2]; peak = { lat:p[0], lon:p[1], ele:p[2], km:cKm }; }
+    });
+    offset += tr.km;
+  });
+  return { mode:'loop', km:+offset.toFixed(2), minEle:minE, maxEle:maxE, peak, startEle:allPts[0][2], endEle:allPts[allPts.length-1][2], pts:allPts, daySplits:splits };
+}
+
+function calcHikingHours(track) {
+  const p = state.pace;
+  const tHoriz = track.km / p.flatSpeed;
+  const tVert = (track.gain / p.climbRate) + (track.loss / p.descRate);
+  const moving = (Math.max(tHoriz, tVert) + 0.5 * Math.min(tHoriz, tVert)) * p.packFactor;
+  return { moving, total: moving + (p.breaksMin / 60) };
+}
+function fmtHours(h) { const m = Math.round(h * 60); return `${Math.floor(m/60)}h ${String(m%60).padStart(2,'0')}m`; }
+function fmtClock(mins) { const m = ((Math.round(mins) % 1440) + 1440) % 1440; return `${String(Math.floor(m/60)).padStart(2,'0')}:${String(m%60).padStart(2,'0')}`; }
+function haversineKm(lat1, lon1, lat2, lon2) {
+  const R = 6371, dLat = (lat2-lat1)*Math.PI/180, dLon = (lon2-lon1)*Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+function bearingStr(lat1, lon1, lat2, lon2) {
+  const y = Math.sin((lon2-lon1)*Math.PI/180)*Math.cos(lat2*Math.PI/180);
+  const x = Math.cos(lat1*Math.PI/180)*Math.sin(lat2*Math.PI/180) - Math.sin(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.cos((lon2-lon1)*Math.PI/180);
+  return ['N','NE','E','SE','S','SW','W','NW'][Math.round((((Math.atan2(y,x)*180/Math.PI)+360)%360)/45)%8];
+}
+function cssVar(name, fallback) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback; }
+
+function switchTab(tab) {
+  state.activeTab = tab; saveState();
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + tab));
+  document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  window.scrollTo(0, 0);
+  if (tab === 'route') requestAnimationFrame(() => { drawMap(); drawElevation(); });
+  else if (tab === 'pace') renderPace();
+  else if (tab === 'refuges') renderRefuges();
+  else if (tab === 'gear') renderGear();
+  else if (tab === 'field') renderField();
+}
+document.querySelectorAll('[data-tab]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+const themeBtn = document.getElementById('themeToggleBtn');
+if (document.documentElement.hasAttribute('data-standalone')) {
+  themeBtn.style.display = 'inline-flex';
+  themeBtn.addEventListener('click', () => {
+    const next = document.documentElement.getAttribute('data-standalone') === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-standalone', next);
+    localStorage.setItem('cdf_theme', next);
+    drawMap(); drawElevation();
+    showToast(next === 'dark' ? (isHe() ? 'מצב לילה לבקתות' : 'Dorm Night Mode enabled') : (isHe() ? 'מצב יום אלפיני' : 'Alpine Daylight Mode enabled'));
+  });
+}
+
+// === ROUTE & PHOTO SPOTS ===
+function renderRouteTab() {
+  let totKm = 0, totGain = 0, maxEle = 0, totHrs = 0;
+  DAYS.forEach((_, i) => {
+    const tr = getTrackForDay(i);
+    totKm += tr.km; totGain += tr.gain; if (tr.maxEle > maxEle) maxEle = tr.maxEle;
+    totHrs += calcHikingHours(tr).moving;
+  });
+  document.getElementById('loopSummaryStrip').innerHTML = `
+    <div class="stat-tile"><div class="stat-val mono">${totKm.toFixed(1)} km</div><div class="stat-lbl">${t('kpi_loop')}</div></div>
+    <div class="stat-tile"><div class="stat-val mono">+${totGain.toLocaleString()}m</div><div class="stat-lbl">${t('kpi_ascent')}</div></div>
+    <div class="stat-tile"><div class="stat-val mono">${maxEle.toLocaleString()}m</div><div class="stat-lbl">${t('kpi_peak')}</div></div>
+    <div class="stat-tile"><div class="stat-val mono">${totHrs.toFixed(1)}h</div><div class="stat-lbl">${t('kpi_moving')}</div></div>
+  `;
+
+  const strip = document.getElementById('dayStrip');
+  strip.innerHTML = DAYS.map((d, i) => {
+    const tr = getTrackForDay(i);
+    const pCount = PHOTO_SPOTS.filter(p => p.dayIdx === i).length;
+    return `<button class="day-pill ${i === state.selectedDay ? 'active' : ''}" data-day="${i}">
+      <div class="dp-top">${t('day')} ${d.day} · ${isHe() ? d.shortDateHe : d.shortDate}</div>
+      <div class="dp-sub mono">${tr.km.toFixed(1)}km · 📷${pCount}</div>
+    </button>`;
+  }).join('');
+  strip.querySelectorAll('.day-pill').forEach(b => b.addEventListener('click', () => {
+    state.selectedDay = Number(b.dataset.day); scrubIndex = null; state.selectedPhotoId = null; saveState(); renderRouteTab();
+  }));
+
+  const curDay = DAYS[state.selectedDay];
+  const varBox = document.getElementById('variantContainer');
+  if (curDay.hasVariants) {
+    const activeKey = state.selectedDay === 0 ? state.day1Variant : state.day3Variant;
+    varBox.innerHTML = `<div class="variant-bar">${curDay.variants.map(v => `<button class="var-btn ${v.key === activeKey ? 'active' : ''}" data-vkey="${v.key}"><div>${isHe() ? v.labelHe : v.label}</div><div class="mono" style="opacity:0.75;margin-top:2px;">${isHe() ? v.subHe : v.sub}</div></button>`).join('')}</div>`;
+    varBox.querySelectorAll('.var-btn').forEach(b => b.addEventListener('click', () => {
+      if (state.selectedDay === 0) state.day1Variant = b.dataset.vkey;
+      if (state.selectedDay === 2) state.day3Variant = b.dataset.vkey;
+      scrubIndex = null; saveState(); renderRouteTab();
+    }));
+  } else varBox.innerHTML = '';
+
+  const tr = getTrackForDay(state.selectedDay);
+  const eta = calcHikingHours(tr);
+  const arrMin = state.pace.startMin + eta.total * 60;
+  const arrClass = arrMin > 1110 ? 'b-red' : arrMin > 1050 ? 'b-amber' : 'b-green';
+  const waterL = Math.max(1.5, Math.min(3.5, (tr.km * 0.14 + tr.gain / 850))).toFixed(1);
+  const kcal = Math.round(tr.km * 55 + tr.gain * 0.72);
+  const arrow = isHe() ? '←' : '→';
+
+  document.getElementById('stagePeakBadge').textContent = `▲ ${tr.maxEle.toLocaleString()}m`;
+  document.getElementById('mapHeading').textContent = `${t('day')} ${curDay.day}: ${isHe() ? curDay.fromHe : curDay.from} ${arrow} ${isHe() ? curDay.toHe : curDay.to}`;
+  document.getElementById('mapCoordReadout').textContent = `${tr.peak.lat.toFixed(3)}°N, ${tr.peak.lon.toFixed(3)}°E`;
+
+  document.getElementById('mapLegend').innerHTML = `
+    <span class="leg-item"><span class="leg-dot" style="background:var(--success);"></span>${t('leg_open')}</span>
+    <span class="leg-item"><span class="leg-dot" style="background:var(--error);"></span>${t('leg_closed')}</span>
+    <span class="leg-item"><span class="leg-dot" style="background:#d97706;"></span>${t('leg_photo')}</span>
+    <span class="leg-item" style="margin-inline-start:auto;"><span id="gpsMiniStatus" class="mono">${t('tap_refuge')}</span></span>
+  `;
+
+  document.getElementById('stageBriefCard').innerHTML = `
+    <div class="section-head">
+      <div><h2 class="section-title">${t('day')} ${curDay.day} · ${isHe() ? curDay.dateHe : curDay.date}</h2><div class="small muted">${isHe() ? curDay.passNameHe : curDay.passName}</div></div>
+      <span class="badge ${arrClass} mono">ETA ${fmtClock(arrMin)}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px;text-align:center;">
+      <div style="padding:8px;border-radius:10px;background:var(--secondary);"><div class="mono" style="font-weight:800;font-size:14px;">${tr.km.toFixed(2)} km</div><div class="small muted">${t('dist')}</div></div>
+      <div style="padding:8px;border-radius:10px;background:var(--secondary);"><div class="mono" style="font-weight:800;font-size:14px;">+${tr.gain} / -${tr.loss}m</div><div class="small muted">${t('elev')}</div></div>
+      <div style="padding:8px;border-radius:10px;background:var(--secondary);"><div class="mono" style="font-weight:800;font-size:14px;">${fmtHours(eta.moving)}</div><div class="small muted">${t('moving')}</div></div>
+    </div>
+    <p style="margin:0 0 8px;font-size:13px;">${isHe() ? curDay.highlightsHe : curDay.highlights}</p>
+    <div class="small muted" style="padding:8px 10px;border-radius:10px;background:var(--background);border:1px solid var(--card-border);">
+      <strong>${t('trail_tip')}</strong> ${isHe() ? curDay.tipHe : curDay.tip}
+      <div style="margin-top:5px;">${t('est_water')} <strong class="mono">${waterL} L</strong> · ${t('burn')} <strong class="mono">~${kcal.toLocaleString()} kcal</strong></div>
+    </div>
+  `;
+
+  document.getElementById('zoomToggleBtn').classList.toggle('active', state.zoomFocus);
+  document.getElementById('zoomToggleBtn').textContent = state.zoomFocus ? t('full_loop') : t('focus_day');
+  document.getElementById('photoToggleBtn').classList.toggle('photo-on', state.showPhotos);
+
+  renderPhotoSpots();
+  drawMap();
+  drawElevation();
+  updateScrubHud();
+}
+
+function renderPhotoSpots() {
+  document.getElementById('photoSecTitle').textContent = t('photo_title');
+  document.getElementById('btnPScopeDay').textContent = t('photo_day');
+  document.getElementById('btnPScopeAll').textContent = t('photo_all');
+  document.querySelectorAll('#photoScopeSeg button').forEach(b => b.classList.toggle('active', b.dataset.pscope === state.photoScope));
+
+  const takenCount = PHOTO_SPOTS.filter(p => state.shotsTaken[p.id]).length;
+  document.getElementById('photoShotCount').textContent = `${takenCount} / ${PHOTO_SPOTS.length}`;
+
+  const list = state.photoScope === 'all' ? PHOTO_SPOTS : PHOTO_SPOTS.filter(p => p.dayIdx === state.selectedDay);
+  const el = document.getElementById('photoSpotsList');
+  el.innerHTML = list.map(p => {
+    const done = !!state.shotsTaken[p.id];
+    const sel = state.selectedPhotoId === p.id;
+    return `<div class="photo-card ${sel ? 'selected' : ''}" data-pid="${p.id}">
+      <div class="photo-head">
+        <div>
+          <h3 class="photo-title">📷 ${state.photoScope === 'all' ? `${t('day')} ${p.dayIdx+1} · ` : ''}${isHe() ? p.titleHe : p.title}</h3>
+          <div class="photo-meta">
+            <span>☀️ ${isHe() ? p.lightHe : p.light}</span>
+            <span class="mono">🔭 ${p.lens}</span>
+            <span class="mono">⛰ ${p.ele.toLocaleString()}m</span>
+          </div>
+        </div>
+        <button class="shot-btn ${done ? 'done' : ''}" data-shot="${p.id}">${done ? t('shot_done') : t('shot_todo')}</button>
+      </div>
+      <div class="small muted" style="margin-top:6px;">${isHe() ? p.tipHe : p.tip}</div>
+    </div>`;
+  }).join('');
+
+  el.querySelectorAll('.photo-card').forEach(card => card.addEventListener('click', e => {
+    if (e.target.closest('.shot-btn')) return;
+    const pid = card.dataset.pid;
+    const sp = PHOTO_SPOTS.find(x => x.id === pid);
+    if (!sp) return;
+    if (sp.dayIdx !== state.selectedDay) state.selectedDay = sp.dayIdx;
+    state.selectedPhotoId = state.selectedPhotoId === pid ? null : pid;
+    state.showPhotos = true;
+    saveState();
+    renderRouteTab();
+  }));
+
+  el.querySelectorAll('.shot-btn').forEach(btn => btn.addEventListener('click', e => {
+    e.stopPropagation();
+    const pid = btn.dataset.shot;
+    state.shotsTaken[pid] = !state.shotsTaken[pid];
+    saveState();
+    renderPhotoSpots();
+    drawMap();
+    if (state.shotsTaken[pid]) showToast(isHe() ? 'פריים סומן כצולם! 📷' : 'Photo spot captured! 📷');
+  }));
+}
+
+document.querySelectorAll('#photoScopeSeg button').forEach(b => b.addEventListener('click', () => {
+  state.photoScope = b.dataset.pscope; saveState(); renderPhotoSpots();
+}));
+document.getElementById('photoToggleBtn').addEventListener('click', () => {
+  state.showPhotos = !state.showPhotos; saveState();
+  document.getElementById('photoToggleBtn').classList.toggle('photo-on', state.showPhotos);
+  drawMap();
+  showToast(state.showPhotos ? (isHe() ? 'נקודות צילום מוצגות' : 'Photo spots shown') : (isHe() ? 'נקודות צילום מוסתרות' : 'Photo spots hidden'));
+});
+
+// === MAP CANVAS ===
+function drawMap() {
+  const canvas = document.getElementById('mapCanvas');
+  if (!canvas || !canvas.offsetWidth) return;
+  const dpr = window.devicePixelRatio || 1, W = canvas.offsetWidth, H = Math.min(340, Math.max(255, Math.round(W * 0.62)));
+  canvas.style.height = H + 'px'; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+  const fg = cssVar('--foreground', '#18221e'), muted = cssVar('--muted-foreground', '#58655e'), border = cssVar('--card-border', '#ddd7ca'), card = cssVar('--card', '#ffffff'), success = cssVar('--success', '#1f7a53'), err = cssVar('--error', '#c83232');
+  ctx.clearRect(0, 0, W, H);
+  let ptsPool = state.zoomFocus ? getTrackForDay(state.selectedDay).pts : Object.values(TRACKS).flatMap(t => t.pts);
+  let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+  ptsPool.forEach(p => { if(p[0]<minLat)minLat=p[0]; if(p[0]>maxLat)maxLat=p[0]; if(p[1]<minLon)minLon=p[1]; if(p[1]>maxLon)maxLon=p[1]; });
+  const cosLat = Math.cos(42.58 * Math.PI / 180), pad = 34;
+  const scale = Math.min((W - pad*2) / Math.max(0.012, (maxLon - minLon) * cosLat), (H - pad*2) / Math.max(0.012, maxLat - minLat));
+  const midLon = (minLon + maxLon)/2, midLat = (minLat + maxLat)/2;
+  const project = (lat, lon) => [W/2 + (lon - midLon)*cosLat*scale, H/2 - (lat - midLat)*scale];
+
+  ctx.strokeStyle = border; ctx.lineWidth = 0.7; ctx.globalAlpha = 0.55;
+  const gridStep = state.zoomFocus ? 0.01 : 0.025;
+  for (let lat = Math.floor(minLat/gridStep)*gridStep; lat <= maxLat + gridStep; lat += gridStep) { const y = project(lat, midLon)[1]; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+  for (let lon = Math.floor(minLon/(gridStep/cosLat))*(gridStep/cosLat); lon <= maxLon + gridStep/cosLat; lon += gridStep/cosLat) { const x = project(midLat, lon)[0]; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+
+  [state.day1Variant === 'day1_1' ? 'day1_2' : 'day1_1', state.day3Variant === 'day3' ? 'day3_1' : 'day3'].forEach(k => {
+    ctx.save(); ctx.strokeStyle = muted; ctx.lineWidth = 1.6; ctx.setLineDash([4,4]); ctx.globalAlpha = 0.45; ctx.beginPath();
+    TRACKS[k].pts.forEach((p, idx) => { const [x,y] = project(p[0],p[1]); idx===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
+    ctx.stroke(); ctx.restore();
+  });
+  DAYS.forEach((_, dIdx) => {
+    if (dIdx === state.selectedDay) return;
+    ctx.save(); ctx.strokeStyle = muted; ctx.lineWidth = 2.6; ctx.globalAlpha = 0.52; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+    getTrackForDay(dIdx).pts.forEach((p, idx) => { const [x,y] = project(p[0],p[1]); idx===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
+    ctx.stroke(); ctx.restore();
+  });
+
+  const activeTrack = getTrackForDay(state.selectedDay);
+  ctx.save(); ctx.strokeStyle = 'rgba(217,91,38,0.25)'; ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+  activeTrack.pts.forEach((p, idx) => { const [x,y] = project(p[0],p[1]); idx===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
+  ctx.stroke(); ctx.strokeStyle = '#d95b26'; ctx.lineWidth = 3.6; ctx.stroke(); ctx.restore();
+
+  const [pkX, pkY] = project(activeTrack.peak.lat, activeTrack.peak.lon);
+  ctx.save(); ctx.fillStyle = '#0e7490'; ctx.beginPath(); ctx.moveTo(pkX,pkY-7); ctx.lineTo(pkX-6,pkY+5); ctx.lineTo(pkX+6,pkY+5); ctx.closePath(); ctx.fill(); ctx.strokeStyle = card; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+
+  // Photo-Spot Waypoint Pins
+  photoHitTargets = [];
+  if (state.showPhotos) {
+    PHOTO_SPOTS.forEach(ps => {
+      const [px, py] = project(ps.lat, ps.lon);
+      if (px < -10 || px > W + 10 || py < -10 || py > H + 10) return;
+      const isActiveDay = ps.dayIdx === state.selectedDay;
+      const isSel = state.selectedPhotoId === ps.id;
+      const isDone = !!state.shotsTaken[ps.id];
+      photoHitTargets.push({ x: px, y: py, ps });
+
+      if (isSel) {
+        ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.30)'; ctx.fill();
+      }
+      ctx.save();
+      ctx.globalAlpha = isActiveDay || isSel ? 1 : 0.65;
+      ctx.beginPath();
+      ctx.arc(px, py, isSel ? 7 : isActiveDay ? 5.5 : 4, 0, Math.PI * 2);
+      ctx.fillStyle = isDone ? success : '#d97706';
+      ctx.fill();
+      ctx.lineWidth = 1.8;
+      ctx.strokeStyle = card;
+      ctx.stroke();
+      ctx.restore();
+    });
+  }
+
+  mapHitTargets = [];
+  const refugeMap = Object.fromEntries(state.refuges.map(r => [r.id, r]));
+  ALL_MAP_NODES.forEach(node => {
+    const [x, y] = project(node.lat, node.lon);
+    if (x < -10 || x > W + 10 || y < -10 || y > H + 10) return;
+    mapHitTargets.push({ x, y, node });
+    const ref = refugeMap[node.id];
+    const fill = ref ? ((ref.status==='open'||ref.status==='booked'||ref.status==='paid') ? success : err) : (node.type==='town'||node.type==='start') ? fg : '#0e7490';
+    const isSelectedTarget = node.dayIdx === state.selectedDay;
+    if (isSelectedTarget) { ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.fillStyle='rgba(217,91,38,0.22)'; ctx.fill(); }
+    ctx.beginPath(); ctx.arc(x,y,ref?5.5:4.2,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=card; ctx.stroke();
+
+    ctx.font = (isSelectedTarget ? '700 ' : '600 ') + '12px -apple-system, BlinkMacSystemFont, sans-serif';
+    const shortName = node.id === 'pietro' ? 'Pierró' : node.id === 'estany_llong' ? 'Est. Llong' : node.name;
+    const labelW = ctx.measureText(shortName).width;
+    let lx = x + 8, ly = y + 4;
+    if (node.id === 'espot') { lx = x - labelW - 7; ly = y + 15; }
+    else if (node.id === 'pietro') { lx = x - labelW/2; ly = y - 10; }
+    else if (node.id === 'amitges') { lx = x + 8; ly = y - 6; }
+    else if (node.id === 'saboredo') { lx = x + 8; ly = y - 5; }
+    else if (node.id === 'colomers') { lx = x - labelW/2; ly = y - 10; }
+    else if (node.id === 'restanca') { lx = x + 7; ly = y - 6; }
+    else if (node.id === 'ventosa') { lx = x - labelW - 8; ly = y + 4; }
+    else if (node.id === 'estany_llong') { lx = x - labelW - 8; ly = y + 12; }
+    else if (node.id === 'colomina') { lx = x - labelW/2; ly = y + 17; }
+    else if (node.id === 'jm_blanc') { lx = x + 8; ly = y + 10; }
+    lx = Math.max(6, Math.min(W - labelW - 6, lx)); ly = Math.max(16, Math.min(H - 8, ly));
+    ctx.lineWidth = 3.5; ctx.strokeStyle = card; ctx.strokeText(shortName, lx, ly);
+    ctx.fillStyle = isSelectedTarget ? '#d95b26' : fg; ctx.fillText(shortName, lx, ly);
+  });
+
+  const eleSeries = getActiveElevationSeries();
+  if (scrubIndex !== null && eleSeries.pts[scrubIndex]) {
+    const p = eleSeries.pts[scrubIndex], [sx, sy] = project(p[0], p[1]);
+    ctx.beginPath(); ctx.arc(sx,sy,6.5,0,Math.PI*2); ctx.fillStyle='#ffffff'; ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle='#d95b26'; ctx.stroke();
+  }
+  if (liveGps) {
+    const [gx, gy] = project(liveGps.lat, liveGps.lon);
+    if (gx >= 0 && gx <= W && gy >= 0 && gy <= H) {
+      ctx.beginPath(); ctx.arc(gx,gy,12,0,Math.PI*2); ctx.fillStyle='rgba(14,165,233,0.26)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(gx,gy,5.5,0,Math.PI*2); ctx.fillStyle='#0284c7'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#fff'; ctx.stroke();
+    }
+  }
+  const barKm = state.zoomFocus ? 1 : 2, barPx = (barKm / 111.1) * scale, bx = 14, by = H - 14;
+  ctx.strokeStyle = fg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx,by-4); ctx.lineTo(bx,by); ctx.lineTo(bx+barPx,by); ctx.lineTo(bx+barPx,by-4); ctx.stroke();
+  ctx.font = '600 12px ui-monospace, monospace'; ctx.fillStyle = fg; ctx.fillText(`${barKm} km`, bx + barPx + 6, by + 1);
+  ctx.font = '700 12px -apple-system, sans-serif'; ctx.fillStyle = muted; ctx.fillText('▲ N', 12, 22);
+}
+
+document.getElementById('mapCanvas').addEventListener('click', e => {
+  const rect = e.target.getBoundingClientRect(), cx = e.clientX - rect.left, cy = e.clientY - rect.top;
+  // Check photo pins first if visible
+  if (state.showPhotos) {
+    let bestP = null, bestPD = 18;
+    photoHitTargets.forEach(t => { const d = Math.hypot(t.x - cx, t.y - cy); if (d < bestPD) { bestPD = d; bestP = t; } });
+    if (bestP) {
+      state.selectedDay = bestP.ps.dayIdx;
+      state.selectedPhotoId = bestP.ps.id;
+      saveState();
+      renderRouteTab();
+      showToast(`📷 ${isHe() ? bestP.ps.titleHe : bestP.ps.title}`);
+      return;
+    }
+  }
+  let best = null, bestD = 26;
+  mapHitTargets.forEach(t => { const d = Math.hypot(t.x - cx, t.y - cy); if (d < bestD) { bestD = d; best = t; } });
+  if (best) {
+    state.selectedDay = best.node.dayIdx; scrubIndex = null; state.selectedPhotoId = null; saveState(); renderRouteTab();
+    showToast(`${t('day')} ${state.selectedDay + 1} (${best.node.name})`);
+  }
+});
+
+document.getElementById('zoomToggleBtn').addEventListener('click', () => { state.zoomFocus = !state.zoomFocus; saveState(); renderRouteTab(); });
+document.querySelectorAll('#eleModeSeg button').forEach(btn => btn.addEventListener('click', () => {
+  state.eleMode = btn.dataset.emode; scrubIndex = null; saveState();
+  drawElevation(); drawMap(); updateScrubHud();
+}));
+
+// === ELEVATION CANVAS ===
+function drawElevation() {
+  document.querySelectorAll('#eleModeSeg button').forEach(b => b.classList.toggle('active', b.dataset.emode === state.eleMode));
+  const canvas = document.getElementById('eleCanvas');
+  if (!canvas || !canvas.offsetWidth) return;
+  const dpr = window.devicePixelRatio || 1, W = canvas.offsetWidth, H = 180;
+  canvas.style.height = H + 'px'; canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+  const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
+  const tr = getActiveElevationSeries(), pts = tr.pts;
+  const fg = cssVar('--foreground', '#18221e'), muted = cssVar('--muted-foreground', '#58655e'), border = cssVar('--card-border', '#ddd7ca');
+  const padL = 44, padR = 14, padT = 26, padB = 26;
+  const minE = Math.floor((tr.minEle - 80)/100)*100, maxE = Math.ceil((tr.maxEle + 120)/100)*100, maxD = Math.max(0.1, tr.km);
+  const xOf = km => padL + (km / maxD) * (W - padL - padR), yOf = ele => padT + (1 - (ele - minE)/(maxE - minE))*(H - padT - padB);
+  ctx.clearRect(0, 0, W, H);
+  const stepE = (maxE - minE) > 900 ? 400 : 200;
+  ctx.font = '600 12px ui-monospace, monospace';
+  for (let e = Math.ceil(minE/stepE)*stepE; e <= maxE; e += stepE) {
+    const y = yOf(e); ctx.strokeStyle = border; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    ctx.fillStyle = muted; ctx.textAlign = 'right'; ctx.fillText(e + 'm', padL - 6, y + 4);
+  }
+  if (tr.mode === 'loop') {
+    ctx.save(); ctx.strokeStyle = border; ctx.setLineDash([2,3]); ctx.lineWidth = 1;
+    tr.daySplits.forEach(sp => { const x = xOf(sp.km); ctx.beginPath(); ctx.moveTo(x,padT); ctx.lineTo(x,H-padB); ctx.stroke(); ctx.fillStyle = muted; ctx.textAlign = 'center'; ctx.fillText(sp.label, x, H - padB - 6); });
+    ctx.restore();
+  }
+  ctx.textAlign = 'center';
+  for (let i = 0; i <= 4; i++) { const km = maxD*i/4; ctx.fillStyle = muted; ctx.fillText(km.toFixed(tr.mode==='loop'?0:1) + 'k', xOf(km), H - 7); }
+  const grad = ctx.createLinearGradient(0, padT, 0, H - padB);
+  grad.addColorStop(0, 'rgba(217,91,38,0.38)'); grad.addColorStop(1, 'rgba(217,91,38,0.03)');
+  ctx.beginPath(); pts.forEach((p, i) => { const x=xOf(p[3]), y=yOf(p[2]); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.lineTo(xOf(pts[pts.length-1][3]), H-padB); ctx.lineTo(xOf(pts[0][3]), H-padB); ctx.closePath(); ctx.fillStyle = grad; ctx.fill();
+  ctx.beginPath(); pts.forEach((p, i) => { const x=xOf(p[3]), y=yOf(p[2]); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.strokeStyle = '#d95b26'; ctx.lineWidth = 2.4; ctx.lineJoin = 'round'; ctx.stroke();
+  const px = xOf(tr.peak.km), py = yOf(tr.peak.ele);
+  ctx.beginPath(); ctx.arc(px,py,4,0,Math.PI*2); ctx.fillStyle = '#0e7490'; ctx.fill();
+  ctx.fillStyle = fg; ctx.textAlign = px > W*0.7 ? 'right' : px < W*0.3 ? 'left' : 'center';
+  ctx.fillText(`▲ ${tr.peak.ele}m`, px, Math.max(13, py - 8));
+  if (scrubIndex !== null && pts[scrubIndex]) {
+    const sp = pts[scrubIndex], sx = xOf(sp[3]), sy = yOf(sp[2]);
+    ctx.save(); ctx.strokeStyle = fg; ctx.lineWidth = 1.2; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(sx,padT); ctx.lineTo(sx,H-padB); ctx.stroke(); ctx.restore();
+    ctx.beginPath(); ctx.arc(sx,sy,5.5,0,Math.PI*2); ctx.fillStyle='#fff'; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle='#d95b26'; ctx.stroke();
+  }
+}
+
+function updateScrubHud() {
+  const hud = document.getElementById('scrubHud'), tr = getActiveElevationSeries();
+  if (scrubIndex === null || !tr.pts[scrubIndex]) {
+    hud.innerHTML = tr.mode === 'loop'
+      ? `<span>${isHe() ? 'מסלול מלא:' : 'Full Loop:'} <strong>${tr.km} km</strong> · Max <strong>${tr.maxEle}m</strong></span><span>${isHe() ? 'גררו לבדיקת גובה' : 'Drag to scrub'}</span>`
+      : `<span>${tr.startEle}m → ${tr.endEle}m</span><span>${isHe() ? 'גררו לבדיקת גובה ושיפוע' : 'Drag profile to inspect'}</span>`;
+    return;
+  }
+  const p = tr.pts[scrubIndex], prev = tr.pts[Math.max(0, scrubIndex - 1)];
+  const grade = ((p[2] - prev[2]) / (Math.max(0.01, p[3] - prev[3]) * 1000)) * 100;
+  const remKm = Math.max(0, tr.km - p[3]), dayTag = tr.mode === 'loop' ? `D${p[4]+1} · ` : '';
+  hud.innerHTML = `<span>${dayTag}<strong>${p[3].toFixed(1)} km</strong> · <strong>${p[2]}m</strong></span><span><strong>${grade>=0?'+':''}${grade.toFixed(0)}%</strong> · <strong>${remKm.toFixed(1)} km</strong> ${isHe() ? 'נותרו' : 'left'}</span>`;
+}
+function handleEleScrub(clientX) {
+  const canvas = document.getElementById('eleCanvas'), rect = canvas.getBoundingClientRect(), tr = getActiveElevationSeries();
+  const ratio = Math.max(0, Math.min(1, (clientX - rect.left - 44) / (rect.width - 58))), targetKm = ratio * tr.km;
+  let best = 0, bestD = Infinity;
+  tr.pts.forEach((p, i) => { const d = Math.abs(p[3] - targetKm); if (d < bestD) { bestD = d; best = i; } });
+  scrubIndex = best; drawElevation(); drawMap(); updateScrubHud();
+}
+const eleCanvas = document.getElementById('eleCanvas');
+let eleDragging = false;
+eleCanvas.addEventListener('pointerdown', e => { eleDragging = true; eleCanvas.setPointerCapture(e.pointerId); handleEleScrub(e.clientX); });
+eleCanvas.addEventListener('pointermove', e => { if (eleDragging || e.pointerType === 'mouse') handleEleScrub(e.clientX); });
+eleCanvas.addEventListener('pointerup', () => { eleDragging = false; });
+eleCanvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { scrubIndex = null; drawElevation(); drawMap(); updateScrubHud(); } });
+
+// === PACE TAB ===
+function renderPace() {
+  const p = state.pace;
+  document.getElementById('rngStart').value = p.startMin; document.getElementById('rngFlat').value = p.flatSpeed;
+  document.getElementById('rngClimb').value = p.climbRate; document.getElementById('rngDesc').value = p.descRate; document.getElementById('rngBreaks').value = p.breaksMin;
+  document.getElementById('lblStartTime').textContent = fmtClock(p.startMin);
+  document.getElementById('lblFlatSpeed').textContent = p.flatSpeed.toFixed(1) + ' km/h';
+  document.getElementById('lblClimbRate').textContent = p.climbRate + ' m/h';
+  document.getElementById('lblDescRate').textContent = p.descRate + ' m/h';
+  document.getElementById('lblBreaks').textContent = p.breaksMin + (isHe() ? ' דק׳' : ' min');
+  document.getElementById('lblPackLoad').textContent = p.packFactor < 1 ? t('pack_light') : p.packFactor > 1.1 ? t('pack_heavy') : t('pack_std');
+  document.querySelectorAll('#packFactorBar .var-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.factor) === p.packFactor));
+
+  let totMoving = 0;
+  const arrow = isHe() ? '←' : '→';
+  document.getElementById('etaTable').innerHTML = DAYS.map((d, i) => {
+    const tr = getTrackForDay(i), { moving, total } = calcHikingHours(tr); totMoving += moving;
+    const arr = p.startMin + total * 60, bc = arr > 1110 ? 'b-red' : arr > 1050 ? 'b-amber' : 'b-green';
+    const note = arr > 1110 ? t('eta_late') : arr > 1050 ? t('eta_tight') : t('eta_safe');
+    return `<div class="eta-row">
+      <div><div class="mono" style="font-weight:800;">${t('day')} ${d.day}</div><div class="small muted">${isHe() ? d.shortDateHe : d.shortDate}</div></div>
+      <div style="min-width:0;"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${arrow} ${isHe() ? d.toHe : d.to}</div><div class="small muted mono">${tr.km.toFixed(1)} km · +${tr.gain}m · ${fmtHours(moving)}</div></div>
+      <div style="text-align:end;"><div class="mono" style="font-weight:800;font-size:15px;">${fmtClock(arr)}</div><span class="badge ${bc}" style="font-size:11px;padding:2px 7px;">${note}</span></div>
+    </div>`;
+  }).join('');
+  document.getElementById('totalHoursBadge').textContent = `${totMoving.toFixed(1)}h ${t('moving_unit')}`;
+}
+['rngStart','rngFlat','rngClimb','rngDesc','rngBreaks'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+  state.pace.startMin = Number(document.getElementById('rngStart').value);
+  state.pace.flatSpeed = Number(document.getElementById('rngFlat').value);
+  state.pace.climbRate = Number(document.getElementById('rngClimb').value);
+  state.pace.descRate = Number(document.getElementById('rngDesc').value);
+  state.pace.breaksMin = Number(document.getElementById('rngBreaks').value);
+  saveState(); renderPace();
+}));
+document.querySelectorAll('#packFactorBar .var-btn').forEach(b => b.addEventListener('click', () => { state.pace.packFactor = Number(b.dataset.factor); saveState(); renderPace(); }));
+document.getElementById('resetPaceBtn').addEventListener('click', () => { state.pace = { ...defaultState.pace }; saveState(); renderPace(); showToast(isHe() ? 'הגדרות הקצב אופסו' : 'Pace settings reset'); });
+
+// === REFUGES TAB ===
+const STATUS_CYCLE = ['closed', 'open', 'booked', 'paid'];
+const STATUS_CLS = { closed:'b-red', open:'b-green', booked:'b-blue', paid:'b-green' };
+function renderRefuges() {
+  const openOrBooked = state.refuges.filter(r => r.status !== 'closed').length;
+  const booked = state.refuges.filter(r => r.status === 'booked' || r.status === 'paid').length;
+  document.getElementById('refugeProgressBadge').textContent = booked > 0
+    ? `${booked}/6 ${isHe() ? 'הוזמנו' : 'Booked'}`
+    : `${openOrBooked}/6 ${isHe() ? 'פתוחות' : 'Open'}`;
+  document.getElementById('refugeList').innerHTML = state.refuges.map((r, idx) => {
+    const lbl = I18N[state.lang].rstatus[r.status] || r.status;
+    return `<div class="refuge-card">
+      <div class="refuge-top">
+        <div><div class="small muted">${t('night')} ${r.night} · ${isHe() ? r.dateHe : r.date}</div><h3 class="refuge-name">${isHe() ? r.nameHe : r.name}</h3></div>
+        <button class="badge ${STATUS_CLS[r.status] || 'b-red'} status-cycle" data-ridx="${idx}">${lbl} ↻</button>
+      </div>
+      <div class="refuge-meta">
+        <span class="mono">⛰ ${r.ele.toLocaleString()}m</span>
+        <span>${r.card ? t('card_ok') : t('cash_pref')}</span>
+        <span>${isHe() ? r.detailHe : r.detail}</span>
+      </div>
+      <input type="text" class="refuge-note-input" data-nidx="${idx}" placeholder="${t('ref_note_ph')}" value="${(r.note||'').replace(/"/g,'&quot;')}" />
+    </div>`;
+  }).join('');
+  document.querySelectorAll('.status-cycle[data-ridx]').forEach(btn => btn.addEventListener('click', () => {
+    const i = Number(btn.dataset.ridx);
+    state.refuges[i].status = STATUS_CYCLE[(STATUS_CYCLE.indexOf(state.refuges[i].status) + 1) % STATUS_CYCLE.length];
+    saveState(); renderRefuges(); drawMap();
+  }));
+  document.querySelectorAll('.refuge-note-input').forEach(inp => inp.addEventListener('input', () => { state.refuges[Number(inp.dataset.nidx)].note = inp.value; saveState(); }));
+
+  const b = state.budget;
+  document.getElementById('inpGuests').value = b.guests; document.getElementById('inpNightRate').value = b.nightRate;
+  document.getElementById('inpExtras').value = b.extras; document.getElementById('inpForfait').value = b.forfait;
+  const cashNights = state.refuges.filter(r => !r.card).length;
+  const perPersonTotal = 6 * b.nightRate + 7 * b.extras + b.forfait;
+  const perPersonCash = cashNights * b.nightRate + 7 * b.extras + b.forfait;
+  document.getElementById('budgetReadout').innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div style="padding:10px;border-radius:10px;background:var(--secondary);"><div class="small muted">${t('bud_pp_total')}</div><div class="mono" style="font-size:18px;font-weight:800;">€${perPersonTotal.toLocaleString()}</div></div>
+      <div style="padding:10px;border-radius:10px;background:color-mix(in srgb,var(--warning) 14%,var(--card));border:1px solid color-mix(in srgb,var(--warning) 30%,transparent);"><div class="small muted">${t('bud_pp_cash')}</div><div class="mono" style="font-size:18px;font-weight:800;color:var(--warning);">€${perPersonCash.toLocaleString()}</div></div>
+    </div>
+    <div class="small muted" style="margin-top:8px;">
+      ${isHe() ? `סה״כ לקבוצה (${b.guests} מטיילים): <strong class="mono">€${(perPersonTotal*b.guests).toLocaleString()}</strong> · מבוסס ${cashNights} בקתות מזומן + אמיטג׳ס באשראי.` : `Full crew (${b.guests} guests): <strong class="mono">€${(perPersonTotal*b.guests).toLocaleString()}</strong> total · Assumes ${cashNights} cash-only huts + Amitges card OK.`}
+    </div>
+  `;
+
+  const stampedCount = STAMP_LIST.filter(s => state.stamps[s.id]).length;
+  document.getElementById('stampCountLbl').textContent = `${stampedCount} / ${STAMP_LIST.length} ${t('stamped')}`;
+  document.getElementById('stampGrid').innerHTML = STAMP_LIST.map(s => `<button class="stamp-box ${state.stamps[s.id]?'stamped':''}" data-stamp="${s.id}"><div class="stamp-seal">${state.stamps[s.id]?'🔥':'○'}</div><div style="font-size:12px;font-weight:700;">${isHe() ? s.nameHe : s.name}</div><div class="small muted mono">${s.ele}</div></button>`).join('');
+  document.querySelectorAll('.stamp-box').forEach(btn => btn.addEventListener('click', () => {
+    const id = btn.dataset.stamp; state.stamps[id] = !state.stamps[id]; saveState(); renderRefuges();
+    if (state.stamps[id]) showToast(isHe() ? 'חותמת נאספה! 🔥' : `Stamped ${id.replace('_',' ')}!`);
+  }));
+}
+['inpGuests','inpNightRate','inpExtras','inpForfait'].forEach(id => document.getElementById(id).addEventListener('input', () => {
+  state.budget.guests = Math.max(1, Number(document.getElementById('inpGuests').value) || 1);
+  state.budget.nightRate = Math.max(0, Number(document.getElementById('inpNightRate').value) || 0);
+  state.budget.extras = Math.max(0, Number(document.getElementById('inpExtras').value) || 0);
+  state.budget.forfait = Math.max(0, Number(document.getElementById('inpForfait').value) || 0);
+  saveState(); renderRefuges();
+}));
+
+// === GEAR TAB ===
+const GEAR_STATUS_ORDER = ['to_buy', 'ordered', 'owned', 'ready', 'optional'];
+const GEAR_STATUS_CLS = { to_buy:'b-red', ordered:'b-amber', owned:'b-blue', ready:'b-green', optional:'b-muted' };
+function renderGear() {
+  let baseG = 0, wornG = 0, consG = 0, packedCount = 0, toBuyCount = 0;
+  state.gear.forEach(g => {
+    if (g.packed) packedCount++; if (g.status === 'to_buy') toBuyCount++;
+    if (g.status === 'optional' && !g.packed) return;
+    if (g.worn) wornG += g.grams; else if (g.consumable) consG += g.grams; else baseG += g.grams;
+  });
+  const waterG = 2000, packTotalG = baseG + consG + waterG, baseKg = baseG / 1000;
+  document.getElementById('wtBase').textContent = baseKg.toFixed(2) + ' kg';
+  document.getElementById('wtTotal').textContent = (packTotalG / 1000).toFixed(2) + ' kg';
+  document.getElementById('wtWorn').textContent = (wornG / 1000).toFixed(2) + ' kg';
+  document.getElementById('cntToBuy').textContent = toBuyCount;
+  document.getElementById('packedCountBadge').textContent = `${packedCount} / ${state.gear.length} ${t('packed_lbl')}`;
+  const pctBase = Math.min(100, (baseG / 12000) * 100);
+  document.getElementById('wbBase').style.width = pctBase + '%';
+  document.getElementById('wbCons').style.width = Math.min(100 - pctBase, ((consG + waterG) / 12000) * 100) + '%';
+  document.getElementById('weightAdvice').textContent = isHe()
+    ? (baseKg <= 7.5 ? `משקל בסיס מעולה (${baseKg.toFixed(1)} ק״ג · יעד <8 ק״ג)` : baseKg <= 9.5 ? `משקל בינוני (${baseKg.toFixed(1)} ק״ג · שימו לב לתוספות)` : `משקל כבד (${baseKg.toFixed(1)} ק״ג · מומלץ לקצץ לפני קונטרייקס!)`)
+    : (baseKg <= 7.5 ? `Great alpine base weight (${baseKg.toFixed(1)} kg · target <8kg)` : baseKg <= 9.5 ? `Moderate base weight (${baseKg.toFixed(1)} kg · watch optional extras)` : `Heavy base weight (${baseKg.toFixed(1)} kg · trim before Coll de Contraix!)`);
+
+  const gs = I18N[state.lang].gstatus;
+  const stLabels = [
+    ['all', `${I18N[state.lang].cats.All} (${state.gear.length})`],
+    ['to_buy', `🛒 ${gs.to_buy} (${state.gear.filter(g=>g.status==='to_buy').length})`],
+    ['ordered', `📦 ${gs.ordered} (${state.gear.filter(g=>g.status==='ordered').length})`],
+    ['unpacked', `${isHe() ? 'לא נארז' : 'Unpacked'} (${state.gear.filter(g=>!g.packed&&g.status!=='optional').length})`],
+    ['ready', `${gs.ready} (${state.gear.filter(g=>g.status==='ready').length})`],
+    ['optional', `${gs.optional} (${state.gear.filter(g=>g.status==='optional').length})`]
+  ];
+  document.getElementById('gearStatusChips').innerHTML = stLabels.map(([k,lbl]) => `<button class="filter-chip ${state.gearStatusFilter===k?'active':''}" data-gst="${k}">${lbl}</button>`).join('');
+  document.querySelectorAll('[data-gst]').forEach(b => b.addEventListener('click', () => { state.gearStatusFilter = b.dataset.gst; renderGear(); }));
+
+  const cats = ['All','Hardware','Clothing','Sleep & Hut','First Aid','Hygiene','Tech & Nav','Docs & Cash'];
+  document.getElementById('gearCatChips').innerHTML = cats.map(c => `<button class="filter-chip ${state.gearCatFilter===c?'active':''}" data-gcat="${c}">${I18N[state.lang].cats[c]}</button>`).join('');
+  document.querySelectorAll('[data-gcat]').forEach(b => b.addEventListener('click', () => { state.gearCatFilter = b.dataset.gcat; renderGear(); }));
+
+  const q = (document.getElementById('gearSearch').value || '').trim().toLowerCase();
+  const filtered = state.gear.filter(g => {
+    if (state.gearCatFilter !== 'All' && g.cat !== state.gearCatFilter) return false;
+    if (state.gearStatusFilter === 'unpacked' && (g.packed || g.status === 'optional')) return false;
+    else if (state.gearStatusFilter !== 'all' && state.gearStatusFilter !== 'unpacked' && g.status !== state.gearStatusFilter) return false;
+    if (q) {
+      const hay = `${g.name} ${g.nameHe||''} ${g.note||''} ${g.noteHe||''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  const listEl = document.getElementById('gearList');
+  if (!filtered.length) { listEl.innerHTML = `<div class="small muted" style="text-align:center;padding:24px 0;">${t('no_match')}</div>`; return; }
+  listEl.innerHTML = filtered.map(g => {
+    const gName = isHe() && g.nameHe ? g.nameHe : g.name;
+    const gNote = isHe() && g.noteHe ? g.noteHe : g.note;
+    const catLbl = I18N[state.lang].cats[g.cat] || g.cat;
+    const tag = g.worn ? ` · ${t('worn_tag')}` : g.consumable ? ` · ${t('cons_tag')}` : '';
+    return `<div class="gear-item ${g.packed?'is-packed':''}">
+      <button class="gear-check ${g.packed?'checked':''}" data-pack="${g.id}" aria-label="Mark packed">${g.packed?'✓':''}</button>
+      <div class="gear-body"><div class="gear-title">${gName}</div><div class="gear-note">${catLbl}${tag} — ${gNote}</div></div>
+      <div class="gear-right">
+        <button class="badge ${GEAR_STATUS_CLS[g.status]||'b-blue'} status-cycle" data-gstatus="${g.id}">${gs[g.status]||g.status}</button>
+        <button class="gram-btn mono" data-gweight="${g.id}">${g.grams}g</button>
+      </div>
+    </div>`;
+  }).join('');
+  listEl.querySelectorAll('[data-pack]').forEach(btn => btn.addEventListener('click', () => { const it = state.gear.find(x=>x.id===btn.dataset.pack); if(it){it.packed=!it.packed;saveState();renderGear();} }));
+  listEl.querySelectorAll('[data-gstatus]').forEach(btn => btn.addEventListener('click', () => { const it = state.gear.find(x=>x.id===btn.dataset.gstatus); if(it){it.status=GEAR_STATUS_ORDER[(GEAR_STATUS_ORDER.indexOf(it.status)+1)%GEAR_STATUS_ORDER.length];saveState();renderGear();} }));
+  listEl.querySelectorAll('[data-gweight]').forEach(btn => btn.addEventListener('click', () => { const it = state.gear.find(x=>x.id===btn.dataset.gweight); if(it) openWeightModal(it); }));
+}
+
+let editingWeightItem = null;
+function openWeightModal(item) {
+  editingWeightItem = item;
+  document.getElementById('wmItemName').textContent = isHe() && item.nameHe ? item.nameHe : item.name;
+  const inp = document.getElementById('wmInput'); inp.value = String(item.grams);
+  document.getElementById('weightModal').classList.add('open');
+  setTimeout(() => { inp.focus(); inp.select(); }, 40);
+}
+function closeWeightModal() { document.getElementById('weightModal').classList.remove('open'); editingWeightItem = null; }
+document.getElementById('wmCancelBtn').addEventListener('click', closeWeightModal);
+document.getElementById('weightModal').addEventListener('click', e => { if (e.target.id === 'weightModal') closeWeightModal(); });
+document.getElementById('wmSaveBtn').addEventListener('click', () => {
+  if (!editingWeightItem) return;
+  const val = Number(document.getElementById('wmInput').value);
+  if (!isNaN(val) && val >= 0) {
+    editingWeightItem.grams = Math.round(val); saveState(); renderGear();
+    showToast(`${isHe() && editingWeightItem.nameHe ? editingWeightItem.nameHe : editingWeightItem.name}: ${editingWeightItem.grams}g`);
+  }
+  closeWeightModal();
+});
+document.getElementById('wmInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('wmSaveBtn').click(); if (e.key === 'Escape') closeWeightModal(); });
+document.getElementById('gearSearch').addEventListener('input', renderGear);
+document.getElementById('toggleAddGearBtn').addEventListener('click', () => { const f = document.getElementById('addGearForm'); f.style.display = f.style.display === 'none' ? 'block' : 'none'; });
+document.getElementById('saveNewGearBtn').addEventListener('click', () => {
+  const name = document.getElementById('newGearName').value.trim();
+  if (!name) return showToast(isHe() ? 'הזינו שם פריט' : 'Enter an item name');
+  state.gear.unshift({ id:'custom_'+Date.now(), name, nameHe:name, grams:Math.max(0,Number(document.getElementById('newGearGrams').value)||0), cat:document.getElementById('newGearCat').value, status:document.getElementById('newGearStatus').value, worn:false, consumable:false, packed:false, note:'Custom item', noteHe:'פריט מותאם אישית' });
+  document.getElementById('newGearName').value = ''; document.getElementById('addGearForm').style.display = 'none';
+  saveState(); renderGear(); showToast(isHe() ? `נוסף "${name}"` : `Added "${name}"`);
+});
+
+// === FIELD & SOS TAB ===
+function requestLiveGps() {
+  if (!navigator.geolocation) return showToast(isHe() ? 'GPS לא נתמך בדפדפן' : 'Geolocation not supported');
+  showToast(isHe() ? 'מחפש לווייני GPS...' : 'Acquiring GPS satellites...');
+  navigator.geolocation.getCurrentPosition(pos => {
+    liveGps = { lat:pos.coords.latitude, lon:pos.coords.longitude, ele:pos.coords.altitude?Math.round(pos.coords.altitude):null, acc:Math.round(pos.coords.accuracy||0), simulated:false };
+    updateGpsUI(); showToast(isHe() ? 'מיקום GPS ננעל' : 'GPS position locked');
+  }, () => showToast(isHe() ? 'GPS לא זמין — נסו סימולציה' : 'GPS unavailable — try Simulation'), { enableHighAccuracy:true, timeout:8000 });
+}
+function simulateContraixGps() {
+  liveGps = { lat:42.58924, lon:0.91060, ele:2746, acc:6, simulated:true };
+  updateGpsUI(); showToast(isHe() ? 'סימולציית GPS: קול דה קונטרייקס (2,746 מ׳)' : 'Simulated GPS at Coll de Contraix (2,746m)');
+}
+function updateGpsUI() {
+  const mini = document.getElementById('gpsMiniStatus');
+  if (liveGps && mini) {
+    const dPark = haversineKm(liveGps.lat, liveGps.lon, 42.585, 0.96);
+    mini.textContent = liveGps.simulated ? 'SIM: Contraix 2,746m' : dPark < 30 ? `GPS ±${liveGps.acc}m` : `${Math.round(dPark)} km away`;
+  }
+  drawMap(); renderField();
+}
+document.getElementById('gpsBtn').addEventListener('click', requestLiveGps);
+document.getElementById('fieldGpsBtn').addEventListener('click', requestLiveGps);
+document.getElementById('simGpsBtn').addEventListener('click', simulateContraixGps);
+
+function renderField() {
+  const diff = Math.max(0, new Date('2027-07-29T07:30:00+02:00').getTime() - Date.now());
+  const days = Math.floor(diff/86400000), hours = Math.floor((diff%86400000)/3600000), weeks = Math.floor(days/7);
+  document.getElementById('countdownDisplay').innerHTML = `
+    <div style="padding:10px;border-radius:10px;background:var(--secondary);"><div class="mono" style="font-size:22px;font-weight:800;">${days}</div><div class="small muted">${t('days')}</div></div>
+    <div style="padding:10px;border-radius:10px;background:var(--secondary);"><div class="mono" style="font-size:22px;font-weight:800;">${weeks}</div><div class="small muted">${t('weeks')}</div></div>
+    <div style="padding:10px;border-radius:10px;background:var(--secondary);"><div class="mono" style="font-size:22px;font-weight:800;">${hours}h</div><div class="small muted">${t('hours')}</div></div>
+  `;
+  document.getElementById('trailRulesList').innerHTML = I18N[state.lang].rules.map(r => `<li>${r}</li>`).join('');
+  document.getElementById('phrasebookList').innerHTML = I18N[state.lang].phrases.map(([a,b]) => `<div class="phrase-item"><strong>${a}</strong><span class="muted small mono">${b}</span></div>`).join('');
+
+  const sosEl = document.getElementById('sosReadout'), nearEl = document.getElementById('nearestRefugesList');
+  if (!liveGps) { sosEl.innerHTML = t('sos_idle'); nearEl.innerHTML = ''; return; }
+  sosEl.innerHTML = `<div><strong>${liveGps.simulated ? (isHe() ? 'סימולציית מיקום (קול דה קונטרייקס)' : 'SIMULATED TRAIL POSITION (Coll de Contraix)') : (isHe() ? 'מיקום GPS חי' : 'LIVE GPS FIX')}</strong></div><div class="mono">Lat: <strong>${liveGps.lat.toFixed(5)}° N</strong> · Lon: <strong>${liveGps.lon.toFixed(5)}° E</strong></div><div class="mono">Alt: <strong>${liveGps.ele?liveGps.ele+'m':'N/A'}</strong> · ±${liveGps.acc}m</div>`;
+  const ranked = ALL_MAP_NODES.filter(n => n.type==='hut'||n.type==='pass_hut').map(n => ({...n, dist:haversineKm(liveGps.lat,liveGps.lon,n.lat,n.lon), dir:bearingStr(liveGps.lat,liveGps.lon,n.lat,n.lon)})).sort((a,b)=>a.dist-b.dist).slice(0,4);
+  nearEl.innerHTML = `<div class="small muted" style="margin-bottom:4px;">${t('nearest_huts')}</div>` + ranked.map((r,i) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--card-border);font-size:12px;"><span><strong>${i===0?'★ ':''}${r.name}</strong> (${r.ele}m)</span><span class="mono"><strong>${r.dist<50?r.dist.toFixed(2)+' km':Math.round(r.dist)+' km'}</strong> ${r.dir}</span></div>`).join('');
+}
+
+function copyTextSafe(txt) {
+  const ok = isHe() ? 'קואורדינטות SOS הועתקו!' : 'SOS coordinates copied!';
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast(ok)).catch(() => fallbackCopy(txt, ok));
+  else fallbackCopy(txt, ok);
+}
+function fallbackCopy(txt, ok) {
+  const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); showToast(ok); } catch(e) { showToast('Copy failed'); }
+  document.body.removeChild(ta);
+}
+document.getElementById('copySosBtn').addEventListener('click', () => {
+  const pos = liveGps || { lat:42.58924, lon:0.91060, ele:2746, simulated:true };
+  const nearest = ALL_MAP_NODES.filter(n=>n.type==='hut').map(n=>({...n, dist:haversineKm(pos.lat,pos.lon,n.lat,n.lon)})).sort((a,b)=>a.dist-b.dist)[0];
+  copyTextSafe(`SOS Carros de Foc (Aigüestortes) | GPS: ${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)} | Alt: ${pos.ele||'?'}m | Nearest refuge: ${nearest.name} (${nearest.dist.toFixed(1)} km) | Party of ${state.budget.guests}`);
+});
+
+document.getElementById('exportDataBtn').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(state,null,2)], {type:'application/json'}));
+  const a = document.createElement('a'); a.href = url; a.download = 'carros-de-foc-backup.json'; a.click(); URL.revokeObjectURL(url);
+  showToast(isHe() ? 'קובץ הגיבוי הורד' : 'Backup JSON downloaded');
+});
+document.getElementById('importDataInput').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try { state = { ...clone(defaultState), ...JSON.parse(r.result) }; saveState(); applyLanguage(); showToast(isHe() ? 'הגיבוי שוחזר!' : 'Backup restored!'); }
+    catch(err) { showToast(isHe() ? 'קובץ JSON לא תקין' : 'Invalid JSON backup file'); }
+  };
+  r.readAsText(file);
+});
+let resetArmed = false, resetTimer = null;
+document.getElementById('resetAllBtn').addEventListener('click', () => {
+  const btn = document.getElementById('resetAllBtn');
+  if (!resetArmed) { resetArmed = true; btn.textContent = t('bak_confirm'); clearTimeout(resetTimer); resetTimer = setTimeout(() => { resetArmed = false; btn.textContent = t('bak_reset'); }, 4000); return; }
+  resetArmed = false; clearTimeout(resetTimer); btn.textContent = t('bak_reset');
+  localStorage.removeItem(STORAGE_KEY); state = clone(defaultState);
+  applyLanguage(); showToast(isHe() ? 'הנתונים אופסו' : 'Reset to defaults');
+});
+
+window.addEventListener('resize', () => { if (state.activeTab === 'route') { drawMap(); drawElevation(); } });
+window.addEventListener('themechange', () => { drawMap(); drawElevation(); });
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+applyLanguage();
+switchTab(state.activeTab || 'route');
+</script>
+</body>
+</html>
