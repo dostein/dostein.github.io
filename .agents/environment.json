@@ -1,0 +1,9 @@
+{
+  "install": "jq empty carros-de-foc/manifest.json && node --check carros-de-foc/sw.js",
+  "terminals": [
+    {
+      "name": "Static Preview",
+      "command": "python3 -m http.server 8000"
+    }
+  ]
+}
