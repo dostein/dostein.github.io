@@ -5,10 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#1b2623" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Carros de Foc" />
 <meta name="description" content="Bilingual (English / Hebrew) offline mobile trail companion for Carros de Foc with 9 real GPX tracks, 13 photo-spot waypoints, elevation profiles, pace calculator, 6-guest refuge tracker, and gear matrix." />
 <link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23d95b26'/%3E%3Cpath d='M16 48 28 20l10 16 7-9 7 21H16z' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/svg%3E" />
 <title>Carros de Foc · Offline Trail &amp; Photo Companion</title>
 <style>
@@ -277,6 +279,18 @@
     z-index: 60; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
   }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .update-banner {
+    position: fixed; left: 50%; bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    display: none; align-items: center; gap: 10px;
+    background: var(--card); color: var(--foreground);
+    border: 1px solid var(--primary); border-radius: 14px;
+    padding: 8px 12px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.28); z-index: 65; max-width: calc(100vw - 24px);
+  }
+  .update-banner.show { display: flex; }
+  .update-banner .btn { padding: 5px 10px; font-size: 12px; }
 
   .map-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted-foreground); }
   .leg-item { display: inline-flex; align-items: center; gap: 5px; }
@@ -631,6 +645,11 @@
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<div id="updateBanner" class="update-banner" role="alert">
+  <span id="updateBannerTxt">New version available</span>
+  <button class="btn btn-primary" id="updateReloadBtn">Refresh</button>
+</div>
 
 <div id="weightModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wmTitle">
   <div class="modal-card">
@@ -1676,8 +1695,8 @@ function renderField() {
   nearEl.innerHTML = `<div class="small muted" style="margin-bottom:4px;">${t('nearest_huts')}</div>` + ranked.map((r,i) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--card-border);font-size:12px;"><span><strong>${i===0?'★ ':''}${r.name}</strong> (${r.ele}m)</span><span class="mono"><strong>${r.dist<50?r.dist.toFixed(2)+' km':Math.round(r.dist)+' km'}</strong> ${r.dir}</span></div>`).join('');
 }
 
-function copyTextSafe(txt) {
-  const ok = isHe() ? 'קואורדינטות SOS הועתקו!' : 'SOS coordinates copied!';
+function copyTextSafe(txt, okMsg) {
+  const ok = okMsg || (isHe() ? 'קואורדינטות SOS הועתקו!' : 'SOS coordinates copied!');
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => showToast(ok)).catch(() => fallbackCopy(txt, ok));
   else fallbackCopy(txt, ok);
 }
@@ -1688,9 +1707,20 @@ function fallbackCopy(txt, ok) {
   document.body.removeChild(ta);
 }
 document.getElementById('copySosBtn').addEventListener('click', () => {
-  const pos = liveGps || { lat:42.58924, lon:0.91060, ele:2746, simulated:true };
-  const nearest = ALL_MAP_NODES.filter(n=>n.type==='hut').map(n=>({...n, dist:haversineKm(pos.lat,pos.lon,n.lat,n.lon)})).sort((a,b)=>a.dist-b.dist)[0];
-  copyTextSafe(`SOS Carros de Foc (Aigüestortes) | GPS: ${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)} | Alt: ${pos.ele||'?'}m | Nearest refuge: ${nearest.name} (${nearest.dist.toFixed(1)} km) | Party of ${state.budget.guests}`);
+  if (!liveGps) {
+    showToast(isHe() ? 'אין נעילת GPS — מאתר מיקום אמיתי...' : 'No GPS lock — acquiring real location...');
+    requestLiveGps();
+    return;
+  }
+  const pos = liveGps;
+  const nearest = ALL_MAP_NODES.filter(n=>n.type==='hut'||n.type==='pass_hut').map(n=>({...n, dist:haversineKm(pos.lat,pos.lon,n.lat,n.lon)})).sort((a,b)=>a.dist-b.dist)[0];
+  const simPrefix = pos.simulated ? '[SIMULATED - NOT REAL LOCATION] ' : '';
+  const accStr = pos.acc ? ` (±${pos.acc}m)` : '';
+  const sosText = `${simPrefix}SOS Carros de Foc (Aigüestortes) | GPS: ${pos.lat.toFixed(5)}, ${pos.lon.toFixed(5)}${accStr} | Alt: ${pos.ele||'?'}m | Nearest refuge: ${nearest.name} (${nearest.dist.toFixed(1)} km) | Party of ${state.budget.guests}`;
+  const toastMsg = pos.simulated
+    ? (isHe() ? 'הועתקו קואורדינטות סימולציה (לא מיקום אמיתי!)' : 'Copied SIMULATED coordinates (not real location!)')
+    : (isHe() ? 'קואורדינטות SOS הועתקו!' : 'SOS coordinates copied!');
+  copyTextSafe(sosText, toastMsg);
 });
 
 document.getElementById('exportDataBtn').addEventListener('click', () => {
@@ -1719,8 +1749,37 @@ document.getElementById('resetAllBtn').addEventListener('click', () => {
 window.addEventListener('resize', () => { if (state.activeTab === 'route') { drawMap(); drawElevation(); } });
 window.addEventListener('themechange', () => { drawMap(); drawElevation(); });
 
+let waitingWorker = null;
+function showUpdateBanner(worker) {
+  waitingWorker = worker;
+  document.getElementById('updateBannerTxt').textContent = isHe() ? 'גרסה חדשה של האפליקציה זמינה' : 'New app version available';
+  document.getElementById('updateReloadBtn').textContent = isHe() ? 'רענון' : 'Refresh';
+  document.getElementById('updateBanner').classList.add('show');
+}
+document.getElementById('updateReloadBtn').addEventListener('click', () => {
+  if (waitingWorker) waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+  else location.reload();
+});
+
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {});
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return;
+    refreshing = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('./sw.js').then(reg => {
+    if (reg.waiting) showUpdateBanner(reg.waiting);
+    reg.addEventListener('updatefound', () => {
+      const nw = reg.installing;
+      if (!nw) return;
+      nw.addEventListener('statechange', () => {
+        if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+          showUpdateBanner(nw);
+        }
+      });
+    });
+  }).catch(() => {});
 }
 
 applyLanguage();
