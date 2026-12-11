@@ -292,6 +292,26 @@
   .update-banner.show { display: flex; }
   .update-banner .btn { padding: 5px 10px; font-size: 12px; }
 
+  .map-chip.gps-live { background: var(--success); color: #fff; border-color: var(--success); }
+  .live-hud {
+    margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+    background: color-mix(in srgb, var(--success) 9%, var(--background));
+    border: 1px solid color-mix(in srgb, var(--success) 32%, var(--card-border));
+    font-size: 12px;
+  }
+  .live-hud.off-trail {
+    background: color-mix(in srgb, var(--error) 10%, var(--background));
+    border-color: color-mix(in srgb, var(--error) 45%, var(--card-border));
+  }
+  .live-hud-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; font-weight: 700; }
+  .live-hud-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+  .live-hud-tile { padding: 6px 4px; border-radius: 8px; background: var(--card); border: 1px solid var(--card-border); }
+  .live-hud-val { font-size: 13px; font-weight: 800; }
+  .live-hud-lbl { font-size: 11px; color: var(--muted-foreground); }
+  .live-hud-bar { height: 6px; border-radius: 999px; background: var(--secondary); overflow: hidden; margin-top: 8px; }
+  .live-hud-fill { height: 100%; background: var(--success); transition: width 0.25s ease; }
+  .live-hud.off-trail .live-hud-fill { background: var(--error); }
+
   .map-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; font-size: 12px; color: var(--muted-foreground); }
   .leg-item { display: inline-flex; align-items: center; gap: 5px; }
   .leg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
@@ -367,6 +387,7 @@
             </div>
           </div>
           <div class="map-legend" id="mapLegend"></div>
+          <div id="liveProgressHud" class="live-hud" style="display:none;"></div>
         </div>
 
         <!-- Photo Spots Card -->
@@ -1053,6 +1074,37 @@ function bearingStr(lat1, lon1, lat2, lon2) {
   const x = Math.cos(lat1*Math.PI/180)*Math.sin(lat2*Math.PI/180) - Math.sin(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.cos((lon2-lon1)*Math.PI/180);
   return ['N','NE','E','SE','S','SW','W','NW'][Math.round((((Math.atan2(y,x)*180/Math.PI)+360)%360)/45)%8];
 }
+function xmlEscape(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function buildGpxXml(dayIndices, docName) {
+  const idxSet = new Set(dayIndices);
+  const wpts = [];
+  ALL_MAP_NODES.forEach(n => {
+    if (dayIndices.length === DAYS.length || idxSet.has(n.dayIdx)) {
+      wpts.push(`  <wpt lat="${n.lat}" lon="${n.lon}"><ele>${n.ele}</ele><name>${xmlEscape(n.name)}</name><sym>${n.type === 'town' || n.type === 'start' ? 'Trail Head' : 'Lodging'}</sym></wpt>`);
+    }
+  });
+  PHOTO_SPOTS.forEach(p => {
+    if (idxSet.has(p.dayIdx)) {
+      wpts.push(`  <wpt lat="${p.lat}" lon="${p.lon}"><ele>${p.ele}</ele><name>${xmlEscape('📷 ' + p.title)}</name><desc>${xmlEscape(p.light + ' | ' + p.lens + ' — ' + p.tip)}</desc><sym>Scenic Area</sym></wpt>`);
+    }
+  });
+  const trks = dayIndices.map(i => {
+    const d = DAYS[i], tr = getTrackForDay(i);
+    const pts = tr.pts.map(pt => `      <trkpt lat="${pt[0]}" lon="${pt[1]}"><ele>${pt[2]}</ele></trkpt>`).join('\n');
+    return `  <trk>\n    <name>${xmlEscape(`Day ${d.day}: ${d.from} to ${d.to}`)}</name>\n    <trkseg>\n${pts}\n    </trkseg>\n  </trk>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Carros de Foc Trail Companion" xmlns="http://www.topografix.com/GPX/1/1">\n  <metadata><name>${xmlEscape(docName)}</name><time>${new Date().toISOString()}</time></metadata>\n${wpts.join('\n')}\n${trks.join('\n')}\n</gpx>\n`;
+}
+function downloadGpx(dayIndices, filename, label) {
+  const xml = buildGpxXml(dayIndices, label);
+  const url = URL.createObjectURL(new Blob([xml], { type: 'application/gpx+xml' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(isHe() ? `קובץ GPX הורד: ${filename}` : `Downloaded ${filename}`);
+}
 function cssVar(name, fallback) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback; }
 
 function switchTab(tab) {
@@ -1154,7 +1206,18 @@ function renderRouteTab() {
       <strong>${t('trail_tip')}</strong> ${isHe() ? curDay.tipHe : curDay.tip}
       <div style="margin-top:5px;">${t('est_water')} <strong class="mono">${waterL} L</strong> · ${t('burn')} <strong class="mono">~${kcal.toLocaleString()} kcal</strong></div>
     </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+      <button class="btn" id="dlDayGpxBtn" style="flex:1;min-width:130px;">⬇ ${isHe() ? `GPX יום ${curDay.day}` : `Day ${curDay.day} GPX`}</button>
+      <button class="btn" id="dlAllGpxBtn" style="flex:1;min-width:130px;">⬇ ${isHe() ? 'GPX כל 7 הימים' : 'Full 7-Day GPX'}</button>
+    </div>
   `;
+  document.getElementById('dlDayGpxBtn').addEventListener('click', () => {
+    const key = getTrackKeyForDay(state.selectedDay);
+    downloadGpx([state.selectedDay], `carros-de-foc-${key}.gpx`, `Carros de Foc - Day ${curDay.day} (${curDay.from} to ${curDay.to})`);
+  });
+  document.getElementById('dlAllGpxBtn').addEventListener('click', () => {
+    downloadGpx(DAYS.map((_, i) => i), 'carros-de-foc-full-7-days.gpx', 'Carros de Foc - Full 7-Day Loop');
+  });
 
   document.getElementById('zoomToggleBtn').classList.toggle('active', state.zoomFocus);
   document.getElementById('zoomToggleBtn').textContent = state.zoomFocus ? t('full_loop') : t('focus_day');
@@ -1164,6 +1227,8 @@ function renderRouteTab() {
   drawMap();
   drawElevation();
   updateScrubHud();
+  renderLiveTrailHud();
+  syncGpsButtons();
 }
 
 function renderPhotoSpots() {
@@ -1653,16 +1718,133 @@ document.getElementById('saveNewGearBtn').addEventListener('click', () => {
 });
 
 // === FIELD & SOS TAB ===
+let gpsWatchId = null;
+
+function calcLiveTrailProgress(pos, track) {
+  if (!pos || !track || !track.pts || !track.pts.length) return null;
+  let bestIdx = 0, bestDistKm = Infinity;
+  for (let i = 0; i < track.pts.length; i++) {
+    const pt = track.pts[i];
+    const d = haversineKm(pos.lat, pos.lon, pt[0], pt[1]);
+    if (d < bestDistKm) { bestDistKm = d; bestIdx = i; }
+  }
+  const doneKm = track.pts[bestIdx][3] || 0;
+  const remKm = Math.max(0, track.km - doneKm);
+  let remGain = 0, remLoss = 0;
+  for (let i = bestIdx; i < track.pts.length - 1; i++) {
+    const de = track.pts[i + 1][2] - track.pts[i][2];
+    if (de > 0) remGain += de;
+    else remLoss += -de;
+  }
+  remGain = Math.round(remGain);
+  remLoss = Math.round(remLoss);
+  const remMoving = calcHikingHours({ km: remKm, gain: remGain, loss: remLoss }).moving;
+  const pctDone = track.km > 0 ? Math.min(100, Math.max(0, Math.round((doneKm / track.km) * 100))) : 0;
+  return { bestIdx, offTrailM: Math.round(bestDistKm * 1000), doneKm, remKm, remGain, remLoss, remMoving, pctDone };
+}
+
+function syncGpsButtons() {
+  const active = gpsWatchId !== null;
+  const mapBtn = document.getElementById('gpsBtn');
+  if (mapBtn) {
+    mapBtn.classList.toggle('gps-live', active);
+    mapBtn.textContent = active ? (isHe() ? '● GPS חי' : '● Live') : 'GPS';
+  }
+  const fieldBtn = document.getElementById('fieldGpsBtn');
+  if (fieldBtn) {
+    fieldBtn.textContent = active
+      ? (isHe() ? 'עצור מעקב GPS חי' : 'Stop Live GPS')
+      : t('btn_locate');
+  }
+}
+
+function renderLiveTrailHud() {
+  const hud = document.getElementById('liveProgressHud');
+  if (!hud) return;
+  if (!liveGps) { hud.style.display = 'none'; hud.innerHTML = ''; return; }
+  const tr = getTrackForDay(state.selectedDay);
+  const curDay = DAYS[state.selectedDay];
+  const prog = calcLiveTrailProgress(liveGps, tr);
+  if (!prog) { hud.style.display = 'none'; return; }
+
+  const isFar = prog.offTrailM >= 30000;
+  const isOffTrail = !isFar && prog.offTrailM > 150;
+  hud.style.display = 'block';
+  hud.classList.toggle('off-trail', isOffTrail);
+
+  if (isFar) {
+    const kmAway = Math.round(prog.offTrailM / 1000);
+    hud.innerHTML = `<div class="live-hud-top" style="margin-bottom:0;">
+      <span>${isHe() ? `📍 מיקום GPS חי (${kmAway.toLocaleString()} ק״מ מיום ${curDay.day})` : `📍 Live GPS (${kmAway.toLocaleString()} km from Day ${curDay.day})`}</span>
+      <span class="small muted">${isHe() ? 'נסו סימולציה בטאב שטח' : 'Try Simulate in Field tab'}</span>
+    </div>`;
+    return;
+  }
+
+  const badge = isOffTrail
+    ? `<span class="badge b-red mono">⚠️ ${isHe() ? `סטייה ${prog.offTrailM}מ׳ מהשביל` : `Off trail ${prog.offTrailM}m`}</span>`
+    : `<span class="badge b-green mono">${liveGps.simulated ? 'SIM' : 'GPS'} · ${prog.pctDone}%</span>`;
+  const title = isHe()
+    ? `התקדמות ל${curDay.toHe} (יום ${curDay.day})`
+    : `Progress to ${curDay.to} (Day ${curDay.day})`;
+
+  hud.innerHTML = `
+    <div class="live-hud-top">
+      <span>${title}</span>
+      ${badge}
+    </div>
+    <div class="live-hud-grid">
+      <div class="live-hud-tile"><div class="live-hud-val mono">${prog.remKm.toFixed(1)} km</div><div class="live-hud-lbl">${isHe() ? 'נותרו' : 'Remaining'}</div></div>
+      <div class="live-hud-tile"><div class="live-hud-val mono">+${prog.remGain}m</div><div class="live-hud-lbl">${isHe() ? 'עלייה נותרת' : 'Climb Left'}</div></div>
+      <div class="live-hud-tile"><div class="live-hud-val mono">${fmtHours(prog.remMoving)}</div><div class="live-hud-lbl">${isHe() ? 'זמן הליכה' : 'Est. Left'}</div></div>
+    </div>
+    <div class="live-hud-bar"><div class="live-hud-fill" style="width:${prog.pctDone}%;"></div></div>
+  `;
+}
+
+function stopLiveGps(silent) {
+  if (gpsWatchId !== null && navigator.geolocation) {
+    navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+  }
+  syncGpsButtons();
+  if (!silent) showToast(isHe() ? 'מעקב GPS חי הופסק (חיסכון בסוללה)' : 'Live GPS tracking stopped');
+}
+
 function requestLiveGps() {
   if (!navigator.geolocation) return showToast(isHe() ? 'GPS לא נתמך בדפדפן' : 'Geolocation not supported');
-  showToast(isHe() ? 'מחפש לווייני GPS...' : 'Acquiring GPS satellites...');
-  navigator.geolocation.getCurrentPosition(pos => {
-    liveGps = { lat:pos.coords.latitude, lon:pos.coords.longitude, ele:pos.coords.altitude?Math.round(pos.coords.altitude):null, acc:Math.round(pos.coords.accuracy||0), simulated:false };
-    updateGpsUI(); showToast(isHe() ? 'מיקום GPS ננעל' : 'GPS position locked');
-  }, () => showToast(isHe() ? 'GPS לא זמין — נסו סימולציה' : 'GPS unavailable — try Simulation'), { enableHighAccuracy:true, timeout:8000 });
+  if (gpsWatchId !== null) return;
+  showToast(isHe() ? 'מפעיל מעקב GPS חי...' : 'Starting live GPS tracking...');
+  let firstFix = true;
+  gpsWatchId = navigator.geolocation.watchPosition(pos => {
+    liveGps = {
+      lat: pos.coords.latitude,
+      lon: pos.coords.longitude,
+      ele: pos.coords.altitude ? Math.round(pos.coords.altitude) : null,
+      acc: Math.round(pos.coords.accuracy || 0),
+      simulated: false,
+      ts: Date.now()
+    };
+    updateGpsUI();
+    if (firstFix) {
+      firstFix = false;
+      showToast(isHe() ? 'מעקב GPS חי פעיל' : 'Live GPS tracking active');
+    }
+  }, () => {
+    stopLiveGps(true);
+    showToast(isHe() ? 'GPS לא זמין — נסו סימולציה' : 'GPS unavailable — try Simulation');
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 });
+  syncGpsButtons();
 }
+
+function toggleLiveGps() {
+  if (gpsWatchId !== null) stopLiveGps(false);
+  else requestLiveGps();
+}
+
 function simulateContraixGps() {
-  liveGps = { lat:42.58924, lon:0.91060, ele:2746, acc:6, simulated:true };
+  stopLiveGps(true);
+  liveGps = { lat:42.58924, lon:0.91060, ele:2746, acc:6, simulated:true, ts: Date.now() };
   updateGpsUI(); showToast(isHe() ? 'סימולציית GPS: קול דה קונטרייקס (2,746 מ׳)' : 'Simulated GPS at Coll de Contraix (2,746m)');
 }
 function updateGpsUI() {
@@ -1671,10 +1853,12 @@ function updateGpsUI() {
     const dPark = haversineKm(liveGps.lat, liveGps.lon, 42.585, 0.96);
     mini.textContent = liveGps.simulated ? 'SIM: Contraix 2,746m' : dPark < 30 ? `GPS ±${liveGps.acc}m` : `${Math.round(dPark)} km away`;
   }
+  syncGpsButtons();
+  renderLiveTrailHud();
   drawMap(); renderField();
 }
-document.getElementById('gpsBtn').addEventListener('click', requestLiveGps);
-document.getElementById('fieldGpsBtn').addEventListener('click', requestLiveGps);
+document.getElementById('gpsBtn').addEventListener('click', toggleLiveGps);
+document.getElementById('fieldGpsBtn').addEventListener('click', toggleLiveGps);
 document.getElementById('simGpsBtn').addEventListener('click', simulateContraixGps);
 
 function renderField() {
@@ -1687,10 +1871,15 @@ function renderField() {
   `;
   document.getElementById('trailRulesList').innerHTML = I18N[state.lang].rules.map(r => `<li>${r}</li>`).join('');
   document.getElementById('phrasebookList').innerHTML = I18N[state.lang].phrases.map(([a,b]) => `<div class="phrase-item"><strong>${a}</strong><span class="muted small mono">${b}</span></div>`).join('');
+  syncGpsButtons();
 
   const sosEl = document.getElementById('sosReadout'), nearEl = document.getElementById('nearestRefugesList');
   if (!liveGps) { sosEl.innerHTML = t('sos_idle'); nearEl.innerHTML = ''; return; }
-  sosEl.innerHTML = `<div><strong>${liveGps.simulated ? (isHe() ? 'סימולציית מיקום (קול דה קונטרייקס)' : 'SIMULATED TRAIL POSITION (Coll de Contraix)') : (isHe() ? 'מיקום GPS חי' : 'LIVE GPS FIX')}</strong></div><div class="mono">Lat: <strong>${liveGps.lat.toFixed(5)}° N</strong> · Lon: <strong>${liveGps.lon.toFixed(5)}° E</strong></div><div class="mono">Alt: <strong>${liveGps.ele?liveGps.ele+'m':'N/A'}</strong> · ±${liveGps.acc}m</div>`;
+  const prog = calcLiveTrailProgress(liveGps, getTrackForDay(state.selectedDay));
+  const trailLine = prog && prog.offTrailM < 30000
+    ? `<div class="mono" style="margin-top:3px;">${prog.offTrailM > 150 ? `<span style="color:var(--error);font-weight:700;">⚠️ ${isHe() ? `סטייה ${prog.offTrailM}מ׳ מהשביל` : `Off trail ${prog.offTrailM}m`}</span>` : `<span style="color:var(--success);font-weight:700;">✓ ${isHe() ? 'על השביל' : 'On trail'} (${prog.offTrailM}m)</span>`} · ${isHe() ? 'נותרו' : 'Left'}: <strong>${prog.remKm.toFixed(1)} km / +${prog.remGain}m</strong></div>`
+    : '';
+  sosEl.innerHTML = `<div><strong>${liveGps.simulated ? (isHe() ? 'סימולציית מיקום (קול דה קונטרייקס)' : 'SIMULATED TRAIL POSITION (Coll de Contraix)') : (gpsWatchId !== null ? (isHe() ? '● מעקב GPS חי פעיל' : '● LIVE GPS TRACKING') : (isHe() ? 'מיקום GPS חי' : 'LIVE GPS FIX'))}</strong></div><div class="mono">Lat: <strong>${liveGps.lat.toFixed(5)}° N</strong> · Lon: <strong>${liveGps.lon.toFixed(5)}° E</strong></div><div class="mono">Alt: <strong>${liveGps.ele?liveGps.ele+'m':'N/A'}</strong> · ±${liveGps.acc}m</div>${trailLine}`;
   const ranked = ALL_MAP_NODES.filter(n => n.type==='hut'||n.type==='pass_hut').map(n => ({...n, dist:haversineKm(liveGps.lat,liveGps.lon,n.lat,n.lon), dir:bearingStr(liveGps.lat,liveGps.lon,n.lat,n.lon)})).sort((a,b)=>a.dist-b.dist).slice(0,4);
   nearEl.innerHTML = `<div class="small muted" style="margin-bottom:4px;">${t('nearest_huts')}</div>` + ranked.map((r,i) => `<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--card-border);font-size:12px;"><span><strong>${i===0?'★ ':''}${r.name}</strong> (${r.ele}m)</span><span class="mono"><strong>${r.dist<50?r.dist.toFixed(2)+' km':Math.round(r.dist)+' km'}</strong> ${r.dir}</span></div>`).join('');
 }
