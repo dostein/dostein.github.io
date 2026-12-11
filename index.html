@@ -91,6 +91,45 @@
         .overpriced { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid var(--danger); }
 
         .value-display { font-size: 2.5rem; font-weight: bold; margin: 0.5rem 0; color: var(--text-main); }
+
+        .project-card {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1.75rem 2rem;
+            text-decoration: none;
+            color: inherit;
+            transition: border-color 0.2s ease, transform 0.15s ease;
+        }
+        .project-card:hover {
+            border-color: #ef733d;
+            transform: translateY(-2px);
+        }
+        .project-badge {
+            display: inline-block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.25rem 0.65rem;
+            border-radius: 999px;
+            background: rgba(239, 115, 61, 0.15);
+            color: #ef733d;
+            border: 1px solid rgba(239, 115, 61, 0.35);
+            margin-bottom: 0.5rem;
+        }
+        .project-cta {
+            background: #d95b26;
+            color: #ffffff;
+            padding: 0.65rem 1.25rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            white-space: nowrap;
+        }
         footer { padding: 2rem 0; text-align: center; color: var(--text-muted); font-size: 0.9rem; }
     </style>
 </head>
@@ -149,6 +188,21 @@
                     <p id="analysisText" style="color: var(--text-muted); font-size: 0.9rem; margin: 0;"></p>
                 </div>
             </div>
+        </section>
+
+        <!-- Featured Projects Section -->
+        <section id="projects">
+            <h2>Featured Projects</h2>
+            <a class="project-card" href="./carros-de-foc/">
+                <div style="flex: 1 1 320px;">
+                    <span class="project-badge">Offline PWA · EN / HE</span>
+                    <h3 style="margin: 0 0 0.4rem 0; font-size: 1.35rem;">Carros de Foc · Trail &amp; Photo Companion</h3>
+                    <p style="margin: 0; color: var(--text-muted); font-size: 0.95rem;">
+                        Bilingual offline trekking app for Aigüestortes National Park featuring 9 GPX tracks, live GPS progress radar, 13 photo-spot waypoints, pace/ETA planner, 6-guest refuge tracker, and pack-weight matrix.
+                    </p>
+                </div>
+                <span class="project-cta">Open Trail App &rarr;</span>
+            </a>
         </section>
 
         <footer>
