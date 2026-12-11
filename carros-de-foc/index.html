@@ -458,11 +458,12 @@
         </div>
         <div class="slider-row" style="margin-bottom:0;">
           <div class="slider-head"><span data-i18n="pace_pack">Pack Weight Load Factor</span><strong class="mono" id="lblPackLoad">Standard (8-10kg)</strong></div>
-          <div class="variant-bar" style="grid-template-columns:repeat(3,1fr); margin-top:6px; margin-bottom:0;" id="packFactorBar">
+          <div class="variant-bar" style="grid-template-columns:repeat(3,1fr); margin-top:6px; margin-bottom:8px;" id="packFactorBar">
             <button class="var-btn" data-factor="0.95" data-i18n="pack_light">Light (&lt;7kg)</button>
             <button class="var-btn active" data-factor="1.05" data-i18n="pack_std">Std (8-10kg)</button>
             <button class="var-btn" data-factor="1.18" data-i18n="pack_heavy">Heavy (11kg+)</button>
           </div>
+          <button class="btn btn-full" id="syncPackWeightBtn" style="font-size:12px;">⚖️ Sync from Gear Pack Weight</button>
         </div>
         <p class="small muted" style="margin:10px 0 0;" id="paceFootnote"></p>
       </div>
@@ -574,6 +575,10 @@
           <select id="newGearStatus" class="select-input"></select>
           <button class="btn btn-primary" id="saveNewGearBtn" data-i18n="save">Save</button>
         </div>
+        <div style="display:flex; gap:14px; margin-top:8px; font-size:12px;">
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="newGearWorn" /> <span data-i18n="worn_tag">Worn</span></label>
+          <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="newGearCons" /> <span data-i18n="cons_tag">Consumable</span></label>
+        </div>
       </div>
       <div class="chip-row" id="gearStatusChips"></div>
       <div class="chip-row" id="gearCatChips"></div>
@@ -674,15 +679,25 @@
 
 <div id="weightModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wmTitle">
   <div class="modal-card">
-    <h3 id="wmTitle" class="section-title" style="margin-bottom:6px;" data-i18n="wm_title">Edit Item Weight</h3>
-    <div id="wmItemName" class="small muted" style="margin-bottom:10px;"></div>
-    <label class="small muted">
+    <h3 id="wmTitle" class="section-title" style="margin-bottom:8px;" data-i18n="wm_title">Edit Item Weight</h3>
+    <label class="small muted" style="display:block; margin-bottom:8px;">
+      <span id="wmNameLbl">Item name</span>
+      <input type="text" id="wmNameInput" class="text-input" style="margin-top:4px;" />
+    </label>
+    <label class="small muted" style="display:block; margin-bottom:8px;">
       <span data-i18n="wm_grams">Weight in grams (g)</span>
       <input type="number" id="wmInput" class="text-input mono" min="0" max="20000" step="5" style="margin-top:4px; font-size:16px; font-weight:700;" />
     </label>
-    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
-      <button class="btn" id="wmCancelBtn" data-i18n="cancel">Cancel</button>
-      <button class="btn btn-primary" id="wmSaveBtn" data-i18n="wm_save">Save Weight</button>
+    <div style="display:flex; gap:14px; margin-bottom:12px; font-size:12px;">
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="wmWorn" /> <span data-i18n="worn_tag">Worn</span></label>
+      <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="wmCons" /> <span data-i18n="cons_tag">Consumable</span></label>
+    </div>
+    <div style="display:flex; gap:8px; justify-content:space-between; align-items:center; margin-top:12px;">
+      <button class="btn" id="wmDeleteBtn" style="color:var(--error);">🗑 Delete</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="wmCancelBtn" data-i18n="cancel">Cancel</button>
+        <button class="btn btn-primary" id="wmSaveBtn" data-i18n="wm_save">Save Weight</button>
+      </div>
     </div>
   </div>
 </div>
@@ -1515,8 +1530,37 @@ eleCanvas.addEventListener('pointerup', () => { eleDragging = false; });
 eleCanvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { scrubIndex = null; drawElevation(); drawMap(); updateScrubHud(); } });
 
 // === PACE TAB ===
+function calcGearWeights() {
+  let baseG = 0, wornG = 0, consG = 0, packedCount = 0, toBuyCount = 0;
+  state.gear.forEach(g => {
+    if (g.packed) packedCount++;
+    if (g.status === 'to_buy') toBuyCount++;
+    if (g.status === 'optional' && !g.packed) return;
+    if (g.worn) wornG += g.grams;
+    else if (g.consumable) consG += g.grams;
+    else baseG += g.grams;
+  });
+  const waterG = 2000;
+  const packTotalG = baseG + consG + waterG;
+  return { baseG, wornG, consG, waterG, packTotalG, baseKg: baseG / 1000, packKg: packTotalG / 1000, packedCount, toBuyCount };
+}
+function packFactorForKg(kg) {
+  return kg < 7.5 ? 0.95 : kg > 10.5 ? 1.18 : 1.05;
+}
+function syncPackFactorFromGear(silent) {
+  const { packKg } = calcGearWeights();
+  state.pace.packFactor = packFactorForKg(packKg);
+  if (!silent) {
+    showToast(isHe()
+      ? `סונכרן למשקל התיק (${packKg.toFixed(1)} ק״ג)`
+      : `Synced to Gear pack weight (${packKg.toFixed(1)} kg)`);
+  }
+}
+
 function renderPace() {
+  if (state.pace.autoSyncPack) syncPackFactorFromGear(true);
   const p = state.pace;
+  const { packKg } = calcGearWeights();
   document.getElementById('rngStart').value = p.startMin; document.getElementById('rngFlat').value = p.flatSpeed;
   document.getElementById('rngClimb').value = p.climbRate; document.getElementById('rngDesc').value = p.descRate; document.getElementById('rngBreaks').value = p.breaksMin;
   document.getElementById('lblStartTime').textContent = fmtClock(p.startMin);
@@ -1526,6 +1570,13 @@ function renderPace() {
   document.getElementById('lblBreaks').textContent = p.breaksMin + (isHe() ? ' דק׳' : ' min');
   document.getElementById('lblPackLoad').textContent = p.packFactor < 1 ? t('pack_light') : p.packFactor > 1.1 ? t('pack_heavy') : t('pack_std');
   document.querySelectorAll('#packFactorBar .var-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.factor) === p.packFactor));
+  const syncBtn = document.getElementById('syncPackWeightBtn');
+  if (syncBtn) {
+    syncBtn.classList.toggle('btn-primary', Boolean(p.autoSyncPack));
+    syncBtn.textContent = p.autoSyncPack
+      ? (isHe() ? `✓ מסונכרן אוטומטית למשקל התיק (${packKg.toFixed(1)} ק״ג)` : `✓ Auto-synced to Gear (${packKg.toFixed(1)} kg)`)
+      : (isHe() ? `⚖️ סנכרן ממשקל התיק (${packKg.toFixed(1)} ק״ג)` : `⚖️ Sync from Gear (${packKg.toFixed(1)} kg)`);
+  }
 
   let totMoving = 0;
   const arrow = isHe() ? '←' : '→';
@@ -1549,7 +1600,17 @@ function renderPace() {
   state.pace.breaksMin = Number(document.getElementById('rngBreaks').value);
   saveState(); renderPace();
 }));
-document.querySelectorAll('#packFactorBar .var-btn').forEach(b => b.addEventListener('click', () => { state.pace.packFactor = Number(b.dataset.factor); saveState(); renderPace(); }));
+document.querySelectorAll('#packFactorBar .var-btn').forEach(b => b.addEventListener('click', () => {
+  state.pace.autoSyncPack = false;
+  state.pace.packFactor = Number(b.dataset.factor);
+  saveState(); renderPace();
+}));
+document.getElementById('syncPackWeightBtn').addEventListener('click', () => {
+  state.pace.autoSyncPack = !state.pace.autoSyncPack;
+  if (state.pace.autoSyncPack) syncPackFactorFromGear(false);
+  else showToast(isHe() ? 'סנכרון אוטומטי כובה (מצב ידני)' : 'Auto-sync disabled (manual mode)');
+  saveState(); renderPace();
+});
 document.getElementById('resetPaceBtn').addEventListener('click', () => { state.pace = { ...defaultState.pace }; saveState(); renderPace(); showToast(isHe() ? 'הגדרות הקצב אופסו' : 'Pace settings reset'); });
 
 // === REFUGES TAB ===
@@ -1619,13 +1680,14 @@ function renderRefuges() {
 const GEAR_STATUS_ORDER = ['to_buy', 'ordered', 'owned', 'ready', 'optional'];
 const GEAR_STATUS_CLS = { to_buy:'b-red', ordered:'b-amber', owned:'b-blue', ready:'b-green', optional:'b-muted' };
 function renderGear() {
-  let baseG = 0, wornG = 0, consG = 0, packedCount = 0, toBuyCount = 0;
-  state.gear.forEach(g => {
-    if (g.packed) packedCount++; if (g.status === 'to_buy') toBuyCount++;
-    if (g.status === 'optional' && !g.packed) return;
-    if (g.worn) wornG += g.grams; else if (g.consumable) consG += g.grams; else baseG += g.grams;
-  });
-  const waterG = 2000, packTotalG = baseG + consG + waterG, baseKg = baseG / 1000;
+  const { baseG, wornG, consG, waterG, packTotalG, baseKg, packedCount, toBuyCount } = calcGearWeights();
+  if (state.pace.autoSyncPack) {
+    const nextFactor = packFactorForKg(packTotalG / 1000);
+    if (state.pace.packFactor !== nextFactor) {
+      state.pace.packFactor = nextFactor;
+      saveState();
+    }
+  }
   document.getElementById('wtBase').textContent = baseKg.toFixed(2) + ' kg';
   document.getElementById('wtTotal').textContent = (packTotalG / 1000).toFixed(2) + ' kg';
   document.getElementById('wtWorn').textContent = (wornG / 1000).toFixed(2) + ' kg';
@@ -1686,24 +1748,54 @@ function renderGear() {
   listEl.querySelectorAll('[data-gweight]').forEach(btn => btn.addEventListener('click', () => { const it = state.gear.find(x=>x.id===btn.dataset.gweight); if(it) openWeightModal(it); }));
 }
 
-let editingWeightItem = null;
+let editingWeightItem = null, deleteArmed = false, deleteTimer = null;
 function openWeightModal(item) {
   editingWeightItem = item;
-  document.getElementById('wmItemName').textContent = isHe() && item.nameHe ? item.nameHe : item.name;
+  deleteArmed = false; clearTimeout(deleteTimer);
+  document.getElementById('wmNameLbl').textContent = isHe() ? 'שם הפריט' : 'Item name';
+  document.getElementById('wmNameInput').value = isHe() && item.nameHe ? item.nameHe : item.name;
+  document.getElementById('wmWorn').checked = Boolean(item.worn);
+  document.getElementById('wmCons').checked = Boolean(item.consumable);
+  document.getElementById('wmDeleteBtn').textContent = isHe() ? '🗑 מחיקה' : '🗑 Delete';
   const inp = document.getElementById('wmInput'); inp.value = String(item.grams);
   document.getElementById('weightModal').classList.add('open');
   setTimeout(() => { inp.focus(); inp.select(); }, 40);
 }
-function closeWeightModal() { document.getElementById('weightModal').classList.remove('open'); editingWeightItem = null; }
+function closeWeightModal() { document.getElementById('weightModal').classList.remove('open'); editingWeightItem = null; deleteArmed = false; clearTimeout(deleteTimer); }
+document.getElementById('wmWorn').addEventListener('change', e => { if (e.target.checked) document.getElementById('wmCons').checked = false; });
+document.getElementById('wmCons').addEventListener('change', e => { if (e.target.checked) document.getElementById('wmWorn').checked = false; });
+document.getElementById('newGearWorn').addEventListener('change', e => { if (e.target.checked) document.getElementById('newGearCons').checked = false; });
+document.getElementById('newGearCons').addEventListener('change', e => { if (e.target.checked) document.getElementById('newGearWorn').checked = false; });
 document.getElementById('wmCancelBtn').addEventListener('click', closeWeightModal);
 document.getElementById('weightModal').addEventListener('click', e => { if (e.target.id === 'weightModal') closeWeightModal(); });
+document.getElementById('wmDeleteBtn').addEventListener('click', () => {
+  if (!editingWeightItem) return;
+  const btn = document.getElementById('wmDeleteBtn');
+  if (!deleteArmed) {
+    deleteArmed = true;
+    btn.textContent = isHe() ? 'אשר מחיקה?' : 'Confirm delete?';
+    clearTimeout(deleteTimer);
+    deleteTimer = setTimeout(() => { deleteArmed = false; btn.textContent = isHe() ? '🗑 מחיקה' : '🗑 Delete'; }, 3500);
+    return;
+  }
+  const removedName = isHe() && editingWeightItem.nameHe ? editingWeightItem.nameHe : editingWeightItem.name;
+  state.gear = state.gear.filter(x => x.id !== editingWeightItem.id);
+  saveState(); renderGear(); closeWeightModal();
+  showToast(isHe() ? `נמחק "${removedName}"` : `Deleted "${removedName}"`);
+});
 document.getElementById('wmSaveBtn').addEventListener('click', () => {
   if (!editingWeightItem) return;
   const val = Number(document.getElementById('wmInput').value);
-  if (!isNaN(val) && val >= 0) {
-    editingWeightItem.grams = Math.round(val); saveState(); renderGear();
-    showToast(`${isHe() && editingWeightItem.nameHe ? editingWeightItem.nameHe : editingWeightItem.name}: ${editingWeightItem.grams}g`);
+  const newName = document.getElementById('wmNameInput').value.trim();
+  if (newName) {
+    if (isHe()) editingWeightItem.nameHe = newName;
+    else editingWeightItem.name = newName;
   }
+  if (!isNaN(val) && val >= 0) editingWeightItem.grams = Math.round(val);
+  editingWeightItem.worn = document.getElementById('wmWorn').checked;
+  editingWeightItem.consumable = document.getElementById('wmCons').checked;
+  saveState(); renderGear();
+  showToast(`${isHe() && editingWeightItem.nameHe ? editingWeightItem.nameHe : editingWeightItem.name}: ${editingWeightItem.grams}g`);
   closeWeightModal();
 });
 document.getElementById('wmInput').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('wmSaveBtn').click(); if (e.key === 'Escape') closeWeightModal(); });
@@ -1712,8 +1804,13 @@ document.getElementById('toggleAddGearBtn').addEventListener('click', () => { co
 document.getElementById('saveNewGearBtn').addEventListener('click', () => {
   const name = document.getElementById('newGearName').value.trim();
   if (!name) return showToast(isHe() ? 'הזינו שם פריט' : 'Enter an item name');
-  state.gear.unshift({ id:'custom_'+Date.now(), name, nameHe:name, grams:Math.max(0,Number(document.getElementById('newGearGrams').value)||0), cat:document.getElementById('newGearCat').value, status:document.getElementById('newGearStatus').value, worn:false, consumable:false, packed:false, note:'Custom item', noteHe:'פריט מותאם אישית' });
-  document.getElementById('newGearName').value = ''; document.getElementById('addGearForm').style.display = 'none';
+  const worn = document.getElementById('newGearWorn').checked;
+  const consumable = document.getElementById('newGearCons').checked;
+  state.gear.unshift({ id:'custom_'+Date.now(), name, nameHe:name, grams:Math.max(0,Number(document.getElementById('newGearGrams').value)||0), cat:document.getElementById('newGearCat').value, status:document.getElementById('newGearStatus').value, worn, consumable, packed:false, note:'Custom item', noteHe:'פריט מותאם אישית' });
+  document.getElementById('newGearName').value = '';
+  document.getElementById('newGearWorn').checked = false;
+  document.getElementById('newGearCons').checked = false;
+  document.getElementById('addGearForm').style.display = 'none';
   saveState(); renderGear(); showToast(isHe() ? `נוסף "${name}"` : `Added "${name}"`);
 });
 
