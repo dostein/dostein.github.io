@@ -1074,6 +1074,37 @@ function bearingStr(lat1, lon1, lat2, lon2) {
   const x = Math.cos(lat1*Math.PI/180)*Math.sin(lat2*Math.PI/180) - Math.sin(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.cos((lon2-lon1)*Math.PI/180);
   return ['N','NE','E','SE','S','SW','W','NW'][Math.round((((Math.atan2(y,x)*180/Math.PI)+360)%360)/45)%8];
 }
+function xmlEscape(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
+}
+function buildGpxXml(dayIndices, docName) {
+  const idxSet = new Set(dayIndices);
+  const wpts = [];
+  ALL_MAP_NODES.forEach(n => {
+    if (dayIndices.length === DAYS.length || idxSet.has(n.dayIdx)) {
+      wpts.push(`  <wpt lat="${n.lat}" lon="${n.lon}"><ele>${n.ele}</ele><name>${xmlEscape(n.name)}</name><sym>${n.type === 'town' || n.type === 'start' ? 'Trail Head' : 'Lodging'}</sym></wpt>`);
+    }
+  });
+  PHOTO_SPOTS.forEach(p => {
+    if (idxSet.has(p.dayIdx)) {
+      wpts.push(`  <wpt lat="${p.lat}" lon="${p.lon}"><ele>${p.ele}</ele><name>${xmlEscape('📷 ' + p.title)}</name><desc>${xmlEscape(p.light + ' | ' + p.lens + ' — ' + p.tip)}</desc><sym>Scenic Area</sym></wpt>`);
+    }
+  });
+  const trks = dayIndices.map(i => {
+    const d = DAYS[i], tr = getTrackForDay(i);
+    const pts = tr.pts.map(pt => `      <trkpt lat="${pt[0]}" lon="${pt[1]}"><ele>${pt[2]}</ele></trkpt>`).join('\n');
+    return `  <trk>\n    <name>${xmlEscape(`Day ${d.day}: ${d.from} to ${d.to}`)}</name>\n    <trkseg>\n${pts}\n    </trkseg>\n  </trk>`;
+  });
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Carros de Foc Trail Companion" xmlns="http://www.topografix.com/GPX/1/1">\n  <metadata><name>${xmlEscape(docName)}</name><time>${new Date().toISOString()}</time></metadata>\n${wpts.join('\n')}\n${trks.join('\n')}\n</gpx>\n`;
+}
+function downloadGpx(dayIndices, filename, label) {
+  const xml = buildGpxXml(dayIndices, label);
+  const url = URL.createObjectURL(new Blob([xml], { type: 'application/gpx+xml' }));
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(isHe() ? `קובץ GPX הורד: ${filename}` : `Downloaded ${filename}`);
+}
 function cssVar(name, fallback) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback; }
 
 function switchTab(tab) {
@@ -1175,7 +1206,18 @@ function renderRouteTab() {
       <strong>${t('trail_tip')}</strong> ${isHe() ? curDay.tipHe : curDay.tip}
       <div style="margin-top:5px;">${t('est_water')} <strong class="mono">${waterL} L</strong> · ${t('burn')} <strong class="mono">~${kcal.toLocaleString()} kcal</strong></div>
     </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+      <button class="btn" id="dlDayGpxBtn" style="flex:1;min-width:130px;">⬇ ${isHe() ? `GPX יום ${curDay.day}` : `Day ${curDay.day} GPX`}</button>
+      <button class="btn" id="dlAllGpxBtn" style="flex:1;min-width:130px;">⬇ ${isHe() ? 'GPX כל 7 הימים' : 'Full 7-Day GPX'}</button>
+    </div>
   `;
+  document.getElementById('dlDayGpxBtn').addEventListener('click', () => {
+    const key = getTrackKeyForDay(state.selectedDay);
+    downloadGpx([state.selectedDay], `carros-de-foc-${key}.gpx`, `Carros de Foc - Day ${curDay.day} (${curDay.from} to ${curDay.to})`);
+  });
+  document.getElementById('dlAllGpxBtn').addEventListener('click', () => {
+    downloadGpx(DAYS.map((_, i) => i), 'carros-de-foc-full-7-days.gpx', 'Carros de Foc - Full 7-Day Loop');
+  });
 
   document.getElementById('zoomToggleBtn').classList.toggle('active', state.zoomFocus);
   document.getElementById('zoomToggleBtn').textContent = state.zoomFocus ? t('full_loop') : t('focus_day');
