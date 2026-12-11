@@ -493,6 +493,10 @@
           <a href="https://carrosdefoc.refusonline.com/en/online-map-reservations" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-full" style="margin-top:6px;" data-i18n="ref_portal">
             Open Carros de Foc Reservations Portal ↗
           </a>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+            <button class="btn" id="waShareCrewBtn" style="flex:1; min-width:140px;">💬 WhatsApp Group Summary</button>
+            <button class="btn" id="copyCrewSummaryBtn" style="flex:1; min-width:140px;">📋 Copy Crew Summary</button>
+          </div>
         </div>
       </div>
       <div>
@@ -921,12 +925,12 @@ const DAYS = [
 ];
 
 const DEFAULT_REFUGES = [
-  { id:"amitges", night:1, name:"Refugi d'Amitges", nameHe:"בקתת אמיטג׳ס (Amitges)", date:"Thu, 29 Jul 2027", dateHe:"ה׳, 29.7.2027", ele:2365, lat:42.59671, lon:0.98458, status:"open", card:true, detail:"6 beds confirmed (F/B & H/B) · Checked 10 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 10.12.2026", note:"" },
-  { id:"colomers", night:2, name:"Refugi de Colomèrs", nameHe:"בקתת קולומרס (Colomèrs)", date:"Fri, 30 Jul 2027", dateHe:"ו׳, 30.7.2027", ele:2135, lat:42.62424, lon:0.92059, status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
-  { id:"ventosa", night:3, name:"Refugi Ventosa i Calvell", nameHe:"בקתת ונטוסה (Ventosa)", date:"Sat, 31 Jul 2027", dateHe:"ש׳, 31.7.2027", ele:2211, lat:42.60530, lon:0.87739, status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
-  { id:"estany_llong", night:4, name:"Refugi d'Estany Llong", nameHe:"בקתת אסטני לונג (Estany Llong)", date:"Sun, 1 Aug 2027", dateHe:"א׳, 1.8.2027", ele:1985, lat:42.57259, lon:0.94236, status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
-  { id:"colomina", night:5, name:"Refugi Colomina (FEEC)", nameHe:"בקתת קולומינה (Colomina)", date:"Mon, 2 Aug 2027", dateHe:"ב׳, 2.8.2027", ele:2417, lat:42.51947, lon:1.00129, status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
-  { id:"jm_blanc", night:6, name:"Refugi Josep Maria Blanc", nameHe:"בקתת ז׳וזפ מריה בלנק (JM Blanc)", date:"Tue, 3 Aug 2027", dateHe:"ג׳, 3.8.2027", ele:2316, lat:42.54568, lon:1.04404, status:"open", card:false, detail:"6 beds confirmed (F/B & H/B) · Checked 10 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 10.12.2026", note:"" }
+  { id:"amitges", night:1, name:"Refugi d'Amitges", nameHe:"בקתת אמיטג׳ס (Amitges)", date:"Thu, 29 Jul 2027", dateHe:"ה׳, 29.7.2027", ele:2365, lat:42.59671, lon:0.98458, phone:"+34973250109", status:"open", card:true, detail:"6 beds confirmed (F/B & H/B) · Checked 10 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 10.12.2026", note:"" },
+  { id:"colomers", night:2, name:"Refugi de Colomèrs", nameHe:"בקתת קולומרס (Colomèrs)", date:"Fri, 30 Jul 2027", dateHe:"ו׳, 30.7.2027", ele:2135, lat:42.62424, lon:0.92059, phone:"+34973253008", status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
+  { id:"ventosa", night:3, name:"Refugi Ventosa i Calvell", nameHe:"בקתת ונטוסה (Ventosa)", date:"Sat, 31 Jul 2027", dateHe:"ש׳, 31.7.2027", ele:2211, lat:42.60530, lon:0.87739, phone:"+34973297090", status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
+  { id:"estany_llong", night:4, name:"Refugi d'Estany Llong", nameHe:"בקתת אסטני לונג (Estany Llong)", date:"Sun, 1 Aug 2027", dateHe:"א׳, 1.8.2027", ele:1985, lat:42.57259, lon:0.94236, phone:"+34973299545", status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
+  { id:"colomina", night:5, name:"Refugi Colomina (FEEC)", nameHe:"בקתת קולומינה (Colomina)", date:"Mon, 2 Aug 2027", dateHe:"ב׳, 2.8.2027", ele:2417, lat:42.51947, lon:1.00129, phone:"+34973252000", status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
+  { id:"jm_blanc", night:6, name:"Refugi Josep Maria Blanc", nameHe:"בקתת ז׳וזפ מריה בלנק (JM Blanc)", date:"Tue, 3 Aug 2027", dateHe:"ג׳, 3.8.2027", ele:2316, lat:42.54568, lon:1.04404, phone:"+34973250108", status:"open", card:false, detail:"6 beds confirmed (F/B & H/B) · Checked 10 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 10.12.2026", note:"" }
 ];
 
 const ALL_MAP_NODES = [
@@ -1616,6 +1620,56 @@ document.getElementById('resetPaceBtn').addEventListener('click', () => { state.
 // === REFUGES TAB ===
 const STATUS_CYCLE = ['closed', 'open', 'booked', 'paid'];
 const STATUS_CLS = { closed:'b-red', open:'b-green', booked:'b-blue', paid:'b-green' };
+function fmtPhone(p) {
+  if (!p) return '';
+  return p.replace(/^(\+34)(\d{3})(\d{2})(\d{2})(\d{2})$/, '$1 $2 $3 $4 $5');
+}
+function buildCrewSummaryText() {
+  const b = state.budget;
+  const cashNights = state.refuges.filter(r => !r.card).length;
+  const perPersonTotal = 6 * b.nightRate + 7 * b.extras + b.forfait;
+  const perPersonCash = cashNights * b.nightRate + 7 * b.extras + b.forfait;
+  const statusEmoji = { closed: '🔴', open: '🟡', booked: '🔵', paid: '🟢' };
+  const lines = isHe()
+    ? [
+        `🏔️ *Carros de Foc · סיכום קבוצה (${b.guests} מטיילים)*`,
+        `📅 29.7 – 4.8.2027`,
+        ``,
+        `*סטטוס בקתות (6 לילות):*`,
+        ...state.refuges.map(r => {
+          const st = I18N.he.rstatus[r.status] || r.status;
+          const note = r.note ? ` — ${r.note}` : '';
+          const ph = r.phone ? ` · 📞 ${fmtPhone(r.phone)}` : '';
+          return `${statusEmoji[r.status] || '•'} לילה ${r.night} (${r.dateHe}): ${r.nameHe} [${st}]${ph}${note}`;
+        }),
+        ``,
+        `💶 *תקציב משוער:*`,
+        `• למטייל: €${perPersonTotal.toLocaleString()} (מתוכם ~€${perPersonCash.toLocaleString()} מזומן)`,
+        `• סה״כ לקבוצה (${b.guests}): €${(perPersonTotal * b.guests).toLocaleString()}`,
+        ``,
+        `📲 https://dostein.github.io/carros-de-foc/`
+      ]
+    : [
+        `🏔️ *Carros de Foc · Crew Summary (${b.guests} Guests)*`,
+        `📅 Jul 29 – Aug 4, 2027`,
+        ``,
+        `*Refuge Status (6 Nights):*`,
+        ...state.refuges.map(r => {
+          const st = I18N.en.rstatus[r.status] || r.status;
+          const note = r.note ? ` — ${r.note}` : '';
+          const ph = r.phone ? ` · 📞 ${fmtPhone(r.phone)}` : '';
+          return `${statusEmoji[r.status] || '•'} Night ${r.night} (${r.date}): ${r.name} [${st}]${ph}${note}`;
+        }),
+        ``,
+        `💶 *Budget Estimate:*`,
+        `• Per person: €${perPersonTotal.toLocaleString()} (~€${perPersonCash.toLocaleString()} cash needed)`,
+        `• Full crew (${b.guests}): €${(perPersonTotal * b.guests).toLocaleString()}`,
+        ``,
+        `📲 https://dostein.github.io/carros-de-foc/`
+      ];
+  return lines.join('\n');
+}
+
 function renderRefuges() {
   const openOrBooked = state.refuges.filter(r => r.status !== 'closed').length;
   const booked = state.refuges.filter(r => r.status === 'booked' || r.status === 'paid').length;
@@ -1624,6 +1678,10 @@ function renderRefuges() {
     : `${openOrBooked}/6 ${isHe() ? 'פתוחות' : 'Open'}`;
   document.getElementById('refugeList').innerHTML = state.refuges.map((r, idx) => {
     const lbl = I18N[state.lang].rstatus[r.status] || r.status;
+    const phoneLink = r.phone
+      ? `<a href="tel:${r.phone}" class="mono" style="color:var(--link);text-decoration:none;font-weight:600;">📞 ${fmtPhone(r.phone)}</a>`
+      : '';
+    const mapLink = `<a href="https://maps.google.com/?q=${r.lat},${r.lon}" target="_blank" rel="noopener noreferrer" style="color:var(--link);text-decoration:none;font-weight:600;">📍 ${isHe() ? 'מפה' : 'Map'}</a>`;
     return `<div class="refuge-card">
       <div class="refuge-top">
         <div><div class="small muted">${t('night')} ${r.night} · ${isHe() ? r.dateHe : r.date}</div><h3 class="refuge-name">${isHe() ? r.nameHe : r.name}</h3></div>
@@ -1632,6 +1690,8 @@ function renderRefuges() {
       <div class="refuge-meta">
         <span class="mono">⛰ ${r.ele.toLocaleString()}m</span>
         <span>${r.card ? t('card_ok') : t('cash_pref')}</span>
+        ${phoneLink}
+        ${mapLink}
         <span>${isHe() ? r.detailHe : r.detail}</span>
       </div>
       <input type="text" class="refuge-note-input" data-nidx="${idx}" placeholder="${t('ref_note_ph')}" value="${(r.note||'').replace(/"/g,'&quot;')}" />
@@ -1643,6 +1703,11 @@ function renderRefuges() {
     saveState(); renderRefuges(); drawMap();
   }));
   document.querySelectorAll('.refuge-note-input').forEach(inp => inp.addEventListener('input', () => { state.refuges[Number(inp.dataset.nidx)].note = inp.value; saveState(); }));
+
+  const waBtn = document.getElementById('waShareCrewBtn');
+  if (waBtn) waBtn.textContent = isHe() ? '💬 שיתוף לקבוצת WhatsApp' : '💬 WhatsApp Group Summary';
+  const cpBtn = document.getElementById('copyCrewSummaryBtn');
+  if (cpBtn) cpBtn.textContent = isHe() ? '📋 העתק סיכום לקבוצה' : '📋 Copy Crew Summary';
 
   const b = state.budget;
   document.getElementById('inpGuests').value = b.guests; document.getElementById('inpNightRate').value = b.nightRate;
@@ -1668,6 +1733,13 @@ function renderRefuges() {
     if (state.stamps[id]) showToast(isHe() ? 'חותמת נאספה! 🔥' : `Stamped ${id.replace('_',' ')}!`);
   }));
 }
+document.getElementById('waShareCrewBtn').addEventListener('click', () => {
+  const txt = buildCrewSummaryText();
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank', 'noopener,noreferrer');
+});
+document.getElementById('copyCrewSummaryBtn').addEventListener('click', () => {
+  copyTextSafe(buildCrewSummaryText(), isHe() ? 'סיכום הקבוצה הועתק!' : 'Crew summary copied!');
+});
 ['inpGuests','inpNightRate','inpExtras','inpForfait'].forEach(id => document.getElementById(id).addEventListener('input', () => {
   state.budget.guests = Math.max(1, Number(document.getElementById('inpGuests').value) || 1);
   state.budget.nightRate = Math.max(0, Number(document.getElementById('inpNightRate').value) || 0);
