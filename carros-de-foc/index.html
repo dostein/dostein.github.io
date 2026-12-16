@@ -2156,6 +2156,20 @@ function stopLiveGps(silent) {
   if (!silent) showToast(isHe() ? 'מעקב GPS חי הופסק (חיסכון בסוללה)' : 'Live GPS tracking stopped');
 }
 
+function gpsErrorMsg(err) {
+  const code = err && err.code;
+  if (code === 1) return isHe()
+    ? 'הרשאת מיקום חסומה — לחצו על אייקון ההגדרות/מנעול ליד הכתובת ואשרו מיקום'
+    : 'Location permission denied — allow Location in browser site settings';
+  if (code === 2) return isHe()
+    ? 'אין אות GPS (בדקו ששירותי המיקום בטלפון דולקים וצאו החוצה)'
+    : 'GPS signal unavailable — ensure phone Location is ON & step outdoors';
+  if (code === 3) return isHe()
+    ? 'נעילת לווייני GPS לוקחת זמן — נסו תחת שמיים פתוחים (20–30 שנ׳ במצב טיסה)'
+    : 'GPS lock timed out — try under open sky (20–30s in Airplane Mode)';
+  return isHe() ? 'GPS לא זמין — בדקו הרשאות מיקום ונסו בחוץ' : 'GPS unavailable — check location settings';
+}
+
 function requestLiveGps() {
   if (!navigator.geolocation) return showToast(isHe() ? 'GPS לא נתמך בדפדפן' : 'Geolocation not supported');
   if (gpsWatchId !== null) return;
@@ -2175,10 +2189,12 @@ function requestLiveGps() {
       firstFix = false;
       showToast(isHe() ? 'מעקב GPS חי פעיל' : 'Live GPS tracking active');
     }
-  }, () => {
-    stopLiveGps(true);
-    showToast(isHe() ? 'GPS לא זמין — נסו סימולציה' : 'GPS unavailable — try Simulation');
-  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 12000 });
+  }, err => {
+    if (err && err.code === 1) {
+      stopLiveGps(true);
+    }
+    showToast(gpsErrorMsg(err));
+  }, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
   syncGpsButtons();
 }
 
@@ -2219,16 +2235,21 @@ document.getElementById('createLocalLoopBtn').addEventListener('click', () => {
   }
   if (!navigator.geolocation) return showToast(isHe() ? 'GPS לא נתמך בדפדפן' : 'Geolocation not supported');
   showToast(isHe() ? 'מאתר מיקום נוכחי ליצירת מסלול בדיקה...' : 'Getting current GPS for local test loop...');
-  navigator.geolocation.getCurrentPosition(pos => {
+  const onPos = pos => {
     liveGps = {
       lat: pos.coords.latitude, lon: pos.coords.longitude,
       ele: pos.coords.altitude ? Math.round(pos.coords.altitude) : null,
       acc: Math.round(pos.coords.accuracy || 0), simulated: false, ts: Date.now()
     };
     activateTestTrack(createLocalTestLoopFromPos(liveGps));
-  }, () => {
-    showToast(isHe() ? 'לא התקבל GPS — אשרו הרשאת מיקום ונסו בחוץ' : 'GPS unavailable — allow location & try outdoors');
-  }, { enableHighAccuracy: true, timeout: 12000 });
+  };
+  navigator.geolocation.getCurrentPosition(onPos, err => {
+    if (err && err.code === 1) return showToast(gpsErrorMsg(err));
+    // Fallback to lower-accuracy / cached fix if indoors
+    navigator.geolocation.getCurrentPosition(onPos, err2 => {
+      showToast(gpsErrorMsg(err2 || err));
+    }, { enableHighAccuracy: false, maximumAge: 60000, timeout: 15000 });
+  }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 30000 });
 });
 
 document.getElementById('loadTestGpxInput').addEventListener('change', e => {
