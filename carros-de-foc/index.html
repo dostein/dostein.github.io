@@ -367,6 +367,15 @@
 
   <!-- VIEW 1: ROUTE & PHOTO SPOTS -->
   <main id="view-route" class="view active">
+    <div id="testModeBanner" class="card" style="display:none; border-color:var(--warning); background:color-mix(in srgb, var(--warning) 12%, var(--card)); padding:10px 14px; margin-bottom:12px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+        <div style="min-width:0;">
+          <div style="font-weight:700; font-size:13px;" id="testModeTitle">🧪 Local GPS Field Test</div>
+          <div class="small muted" id="testModeSub"></div>
+        </div>
+        <button class="btn btn-primary" id="exitTestModeBtn" style="padding:6px 11px; font-size:12px;">✕ Exit Test</button>
+      </div>
+    </div>
     <div class="stats-grid" id="loopSummaryStrip"></div>
     <div class="day-strip" id="dayStrip"></div>
     <div id="variantContainer"></div>
@@ -613,6 +622,20 @@
             <button class="btn" id="copySosBtn" data-i18n="btn_copy_sos">Copy SOS Text</button>
           </div>
           <div id="nearestRefugesList"></div>
+        </div>
+        <div class="card" id="localGpsTestCard">
+          <div class="section-head">
+            <h2 class="section-title" id="testCardTitle">🧪 Local GPS Field Test</h2>
+            <span class="badge b-amber" id="testCardBadge">Airplane Mode Ready</span>
+          </div>
+          <p class="small muted" id="testCardDesc" style="margin:0 0 10px;">Test offline GPS tracking from home: generate a 400m walking loop at your current spot or load any local .gpx file, then turn on Airplane Mode and walk it.</p>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn btn-primary" id="createLocalLoopBtn">📍 Create 400m Test Loop Here</button>
+            <label class="btn" style="cursor:pointer;">
+              <span id="loadTestGpxLbl">📂 Load Local .gpx</span>
+              <input type="file" id="loadTestGpxInput" accept=".gpx,.xml" style="display:none;" />
+            </label>
+          </div>
         </div>
         <div class="card">
           <div class="section-head">
@@ -1059,10 +1082,14 @@ document.getElementById('langToggleBtn').addEventListener('click', () => {
   showToast(isHe() ? 'ממשק עברית הופעל' : 'Switched to English');
 });
 
+let testTrack = null;
 function getTrackKeyForDay(dayIdx) { return dayIdx === 0 ? state.day1Variant : dayIdx === 2 ? state.day3Variant : DAYS[dayIdx].trackKey; }
 function getTrackForDay(dayIdx) { return TRACKS[getTrackKeyForDay(dayIdx)]; }
 
 function getActiveElevationSeries() {
+  if (testTrack) {
+    return { mode:'day', km:testTrack.km, minEle:testTrack.minEle, maxEle:testTrack.maxEle, peak:testTrack.peak, startEle:testTrack.startEle, endEle:testTrack.endEle, pts:testTrack.pts.map(p => [p[0],p[1],p[2],p[3],0]), daySplits:[] };
+  }
   if (state.eleMode === 'day') {
     const tr = getTrackForDay(state.selectedDay);
     return { mode:'day', km:tr.km, minEle:tr.minEle, maxEle:tr.maxEle, peak:tr.peak, startEle:tr.startEle, endEle:tr.endEle, pts:tr.pts.map(p => [p[0],p[1],p[2],p[3],state.selectedDay]), daySplits:[] };
@@ -1209,9 +1236,26 @@ function renderRouteTab() {
   const kcal = Math.round(tr.km * 55 + tr.gain * 0.72);
   const arrow = isHe() ? '←' : '→';
 
-  document.getElementById('stagePeakBadge').textContent = `▲ ${tr.maxEle.toLocaleString()}m`;
-  document.getElementById('mapHeading').textContent = `${t('day')} ${curDay.day}: ${isHe() ? curDay.fromHe : curDay.from} ${arrow} ${isHe() ? curDay.toHe : curDay.to}`;
-  document.getElementById('mapCoordReadout').textContent = `${tr.peak.lat.toFixed(3)}°N, ${tr.peak.lon.toFixed(3)}°E`;
+  const tmBanner = document.getElementById('testModeBanner');
+  if (tmBanner) {
+    if (testTrack) {
+      tmBanner.style.display = 'block';
+      document.getElementById('testModeTitle').textContent = `🧪 ${isHe() ? 'מצב בדיקת GPS מקומית' : 'Local GPS Field Test'}: ${testTrack.name}`;
+      document.getElementById('testModeSub').textContent = isHe()
+        ? `${testTrack.km.toFixed(2)} ק״מ · +${testTrack.gain}מ׳ · התראת סטייה מעל 50 מ׳`
+        : `${testTrack.km.toFixed(2)} km · +${testTrack.gain}m · Off-trail alert >50m`;
+      document.getElementById('exitTestModeBtn').textContent = isHe() ? '✕ חזרה ל-Carros de Foc' : '✕ Exit Test';
+    } else {
+      tmBanner.style.display = 'none';
+    }
+  }
+
+  document.getElementById('stagePeakBadge').textContent = `▲ ${(testTrack ? testTrack.maxEle : tr.maxEle).toLocaleString()}m`;
+  document.getElementById('mapHeading').textContent = testTrack
+    ? `🧪 ${testTrack.name}`
+    : `${t('day')} ${curDay.day}: ${isHe() ? curDay.fromHe : curDay.from} ${arrow} ${isHe() ? curDay.toHe : curDay.to}`;
+  const coordRef = testTrack ? testTrack.peak : tr.peak;
+  document.getElementById('mapCoordReadout').textContent = `${coordRef.lat.toFixed(4)}°N, ${coordRef.lon.toFixed(4)}°E`;
 
   document.getElementById('mapLegend').innerHTML = `
     <span class="leg-item"><span class="leg-dot" style="background:var(--success);"></span>${t('leg_open')}</span>
@@ -1332,33 +1376,41 @@ function drawMap() {
   const ctx = canvas.getContext('2d'); ctx.scale(dpr, dpr);
   const fg = cssVar('--foreground', '#18221e'), muted = cssVar('--muted-foreground', '#58655e'), border = cssVar('--card-border', '#ddd7ca'), card = cssVar('--card', '#ffffff'), success = cssVar('--success', '#1f7a53'), err = cssVar('--error', '#c83232');
   ctx.clearRect(0, 0, W, H);
-  let ptsPool = state.zoomFocus ? getTrackForDay(state.selectedDay).pts : Object.values(TRACKS).flatMap(t => t.pts);
+  let ptsPool = testTrack
+    ? [...testTrack.pts]
+    : (state.zoomFocus ? getTrackForDay(state.selectedDay).pts : Object.values(TRACKS).flatMap(t => t.pts));
+  if (testTrack && liveGps && haversineKm(liveGps.lat, liveGps.lon, testTrack.pts[0][0], testTrack.pts[0][1]) < 10) {
+    ptsPool.push([liveGps.lat, liveGps.lon, liveGps.ele || 0, 0]);
+  }
   let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
   ptsPool.forEach(p => { if(p[0]<minLat)minLat=p[0]; if(p[0]>maxLat)maxLat=p[0]; if(p[1]<minLon)minLon=p[1]; if(p[1]>maxLon)maxLon=p[1]; });
-  const cosLat = Math.cos(42.58 * Math.PI / 180), pad = 34;
-  const scale = Math.min((W - pad*2) / Math.max(0.012, (maxLon - minLon) * cosLat), (H - pad*2) / Math.max(0.012, maxLat - minLat));
   const midLon = (minLon + maxLon)/2, midLat = (minLat + maxLat)/2;
+  const cosLat = Math.cos(midLat * Math.PI / 180), pad = 34;
+  const minSpan = testTrack ? 0.001 : 0.012;
+  const scale = Math.min((W - pad*2) / Math.max(minSpan, (maxLon - minLon) * cosLat), (H - pad*2) / Math.max(minSpan, maxLat - minLat));
   const project = (lat, lon) => [W/2 + (lon - midLon)*cosLat*scale, H/2 - (lat - midLat)*scale];
 
   ctx.strokeStyle = border; ctx.lineWidth = 0.7; ctx.globalAlpha = 0.55;
-  const gridStep = state.zoomFocus ? 0.01 : 0.025;
+  const gridStep = testTrack ? Math.max(0.0005, (maxLat - minLat) / 4) : (state.zoomFocus ? 0.01 : 0.025);
   for (let lat = Math.floor(minLat/gridStep)*gridStep; lat <= maxLat + gridStep; lat += gridStep) { const y = project(lat, midLon)[1]; ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
   for (let lon = Math.floor(minLon/(gridStep/cosLat))*(gridStep/cosLat); lon <= maxLon + gridStep/cosLat; lon += gridStep/cosLat) { const x = project(midLat, lon)[0]; ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
   ctx.globalAlpha = 1;
 
-  [state.day1Variant === 'day1_1' ? 'day1_2' : 'day1_1', ...['day3', 'day3_1', 'day3_2'].filter(k => k !== state.day3Variant)].forEach(k => {
-    ctx.save(); ctx.strokeStyle = muted; ctx.lineWidth = 1.6; ctx.setLineDash([4,4]); ctx.globalAlpha = 0.45; ctx.beginPath();
-    TRACKS[k].pts.forEach((p, idx) => { const [x,y] = project(p[0],p[1]); idx===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
-    ctx.stroke(); ctx.restore();
-  });
-  DAYS.forEach((_, dIdx) => {
-    if (dIdx === state.selectedDay) return;
-    ctx.save(); ctx.strokeStyle = muted; ctx.lineWidth = 2.6; ctx.globalAlpha = 0.52; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
-    getTrackForDay(dIdx).pts.forEach((p, idx) => { const [x,y] = project(p[0],p[1]); idx===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
-    ctx.stroke(); ctx.restore();
-  });
+  if (!testTrack) {
+    [state.day1Variant === 'day1_1' ? 'day1_2' : 'day1_1', ...['day3', 'day3_1', 'day3_2'].filter(k => k !== state.day3Variant)].forEach(k => {
+      ctx.save(); ctx.strokeStyle = muted; ctx.lineWidth = 1.6; ctx.setLineDash([4,4]); ctx.globalAlpha = 0.45; ctx.beginPath();
+      TRACKS[k].pts.forEach((p, idx) => { const [x,y] = project(p[0],p[1]); idx===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
+      ctx.stroke(); ctx.restore();
+    });
+    DAYS.forEach((_, dIdx) => {
+      if (dIdx === state.selectedDay) return;
+      ctx.save(); ctx.strokeStyle = muted; ctx.lineWidth = 2.6; ctx.globalAlpha = 0.52; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+      getTrackForDay(dIdx).pts.forEach((p, idx) => { const [x,y] = project(p[0],p[1]); idx===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
+      ctx.stroke(); ctx.restore();
+    });
+  }
 
-  const activeTrack = getTrackForDay(state.selectedDay);
+  const activeTrack = testTrack || getTrackForDay(state.selectedDay);
   ctx.save(); ctx.strokeStyle = 'rgba(217,91,38,0.25)'; ctx.lineWidth = 9; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
   activeTrack.pts.forEach((p, idx) => { const [x,y] = project(p[0],p[1]); idx===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y); });
   ctx.stroke(); ctx.strokeStyle = '#d95b26'; ctx.lineWidth = 3.6; ctx.stroke(); ctx.restore();
@@ -1366,64 +1418,76 @@ function drawMap() {
   const [pkX, pkY] = project(activeTrack.peak.lat, activeTrack.peak.lon);
   ctx.save(); ctx.fillStyle = '#0e7490'; ctx.beginPath(); ctx.moveTo(pkX,pkY-7); ctx.lineTo(pkX-6,pkY+5); ctx.lineTo(pkX+6,pkY+5); ctx.closePath(); ctx.fill(); ctx.strokeStyle = card; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
 
-  // Photo-Spot Waypoint Pins
   photoHitTargets = [];
-  if (state.showPhotos) {
-    PHOTO_SPOTS.forEach(ps => {
-      const [px, py] = project(ps.lat, ps.lon);
-      if (px < -10 || px > W + 10 || py < -10 || py > H + 10) return;
-      const isActiveDay = ps.dayIdx === state.selectedDay;
-      const isSel = state.selectedPhotoId === ps.id;
-      const isDone = !!state.shotsTaken[ps.id];
-      photoHitTargets.push({ x: px, y: py, ps });
+  mapHitTargets = [];
+  if (testTrack) {
+    const startPt = testTrack.pts[0], endPt = testTrack.pts[testTrack.pts.length - 1];
+    [[startPt, success, isHe() ? 'התחלה' : 'Start'], [endPt, '#d95b26', isHe() ? 'סיום' : 'Finish']].forEach(([pt, col, lbl], idx) => {
+      const [x, y] = project(pt[0], pt[1]);
+      ctx.beginPath(); ctx.arc(x, y, 6, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = card; ctx.stroke();
+      ctx.font = '700 12px -apple-system, BlinkMacSystemFont, sans-serif';
+      const lx = Math.max(6, Math.min(W - 54, x + 8)), ly = Math.max(16, Math.min(H - 8, y + (idx === 0 ? -8 : 14)));
+      ctx.lineWidth = 3.5; ctx.strokeStyle = card; ctx.strokeText(lbl, lx, ly);
+      ctx.fillStyle = col; ctx.fillText(lbl, lx, ly);
+    });
+  } else {
+    // Photo-Spot Waypoint Pins
+    if (state.showPhotos) {
+      PHOTO_SPOTS.forEach(ps => {
+        const [px, py] = project(ps.lat, ps.lon);
+        if (px < -10 || px > W + 10 || py < -10 || py > H + 10) return;
+        const isActiveDay = ps.dayIdx === state.selectedDay;
+        const isSel = state.selectedPhotoId === ps.id;
+        const isDone = !!state.shotsTaken[ps.id];
+        photoHitTargets.push({ x: px, y: py, ps });
 
-      if (isSel) {
-        ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(217, 119, 6, 0.30)'; ctx.fill();
-      }
-      ctx.save();
-      ctx.globalAlpha = isActiveDay || isSel ? 1 : 0.65;
-      ctx.beginPath();
-      ctx.arc(px, py, isSel ? 7 : isActiveDay ? 5.5 : 4, 0, Math.PI * 2);
-      ctx.fillStyle = isDone ? success : '#d97706';
-      ctx.fill();
-      ctx.lineWidth = 1.8;
-      ctx.strokeStyle = card;
-      ctx.stroke();
-      ctx.restore();
+        if (isSel) {
+          ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(217, 119, 6, 0.30)'; ctx.fill();
+        }
+        ctx.save();
+        ctx.globalAlpha = isActiveDay || isSel ? 1 : 0.65;
+        ctx.beginPath();
+        ctx.arc(px, py, isSel ? 7 : isActiveDay ? 5.5 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = isDone ? success : '#d97706';
+        ctx.fill();
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = card;
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    const refugeMap = Object.fromEntries(state.refuges.map(r => [r.id, r]));
+    ALL_MAP_NODES.forEach(node => {
+      const [x, y] = project(node.lat, node.lon);
+      if (x < -10 || x > W + 10 || y < -10 || y > H + 10) return;
+      mapHitTargets.push({ x, y, node });
+      const ref = refugeMap[node.id];
+      const fill = ref ? ((ref.status==='open'||ref.status==='booked'||ref.status==='paid') ? success : err) : (node.type==='town'||node.type==='start') ? fg : '#0e7490';
+      const isSelectedTarget = node.dayIdx === state.selectedDay;
+      if (isSelectedTarget) { ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.fillStyle='rgba(217,91,38,0.22)'; ctx.fill(); }
+      ctx.beginPath(); ctx.arc(x,y,ref?5.5:4.2,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=card; ctx.stroke();
+
+      ctx.font = (isSelectedTarget ? '700 ' : '600 ') + '12px -apple-system, BlinkMacSystemFont, sans-serif';
+      const shortName = node.id === 'pietro' ? 'Pierró' : node.id === 'estany_llong' ? 'Est. Llong' : node.name;
+      const labelW = ctx.measureText(shortName).width;
+      let lx = x + 8, ly = y + 4;
+      if (node.id === 'espot') { lx = x - labelW - 7; ly = y + 15; }
+      else if (node.id === 'pietro') { lx = x - labelW/2; ly = y - 10; }
+      else if (node.id === 'amitges') { lx = x + 8; ly = y - 6; }
+      else if (node.id === 'saboredo') { lx = x + 8; ly = y - 5; }
+      else if (node.id === 'colomers') { lx = x - labelW/2; ly = y - 10; }
+      else if (node.id === 'restanca') { lx = x + 7; ly = y - 6; }
+      else if (node.id === 'ventosa') { lx = x - labelW - 8; ly = y + 4; }
+      else if (node.id === 'estany_llong') { lx = x - labelW - 8; ly = y + 12; }
+      else if (node.id === 'colomina') { lx = x - labelW/2; ly = y + 17; }
+      else if (node.id === 'jm_blanc') { lx = x + 8; ly = y + 10; }
+      lx = Math.max(6, Math.min(W - labelW - 6, lx)); ly = Math.max(16, Math.min(H - 8, ly));
+      ctx.lineWidth = 3.5; ctx.strokeStyle = card; ctx.strokeText(shortName, lx, ly);
+      ctx.fillStyle = isSelectedTarget ? '#d95b26' : fg; ctx.fillText(shortName, lx, ly);
     });
   }
-
-  mapHitTargets = [];
-  const refugeMap = Object.fromEntries(state.refuges.map(r => [r.id, r]));
-  ALL_MAP_NODES.forEach(node => {
-    const [x, y] = project(node.lat, node.lon);
-    if (x < -10 || x > W + 10 || y < -10 || y > H + 10) return;
-    mapHitTargets.push({ x, y, node });
-    const ref = refugeMap[node.id];
-    const fill = ref ? ((ref.status==='open'||ref.status==='booked'||ref.status==='paid') ? success : err) : (node.type==='town'||node.type==='start') ? fg : '#0e7490';
-    const isSelectedTarget = node.dayIdx === state.selectedDay;
-    if (isSelectedTarget) { ctx.beginPath(); ctx.arc(x,y,10,0,Math.PI*2); ctx.fillStyle='rgba(217,91,38,0.22)'; ctx.fill(); }
-    ctx.beginPath(); ctx.arc(x,y,ref?5.5:4.2,0,Math.PI*2); ctx.fillStyle=fill; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=card; ctx.stroke();
-
-    ctx.font = (isSelectedTarget ? '700 ' : '600 ') + '12px -apple-system, BlinkMacSystemFont, sans-serif';
-    const shortName = node.id === 'pietro' ? 'Pierró' : node.id === 'estany_llong' ? 'Est. Llong' : node.name;
-    const labelW = ctx.measureText(shortName).width;
-    let lx = x + 8, ly = y + 4;
-    if (node.id === 'espot') { lx = x - labelW - 7; ly = y + 15; }
-    else if (node.id === 'pietro') { lx = x - labelW/2; ly = y - 10; }
-    else if (node.id === 'amitges') { lx = x + 8; ly = y - 6; }
-    else if (node.id === 'saboredo') { lx = x + 8; ly = y - 5; }
-    else if (node.id === 'colomers') { lx = x - labelW/2; ly = y - 10; }
-    else if (node.id === 'restanca') { lx = x + 7; ly = y - 6; }
-    else if (node.id === 'ventosa') { lx = x - labelW - 8; ly = y + 4; }
-    else if (node.id === 'estany_llong') { lx = x - labelW - 8; ly = y + 12; }
-    else if (node.id === 'colomina') { lx = x - labelW/2; ly = y + 17; }
-    else if (node.id === 'jm_blanc') { lx = x + 8; ly = y + 10; }
-    lx = Math.max(6, Math.min(W - labelW - 6, lx)); ly = Math.max(16, Math.min(H - 8, ly));
-    ctx.lineWidth = 3.5; ctx.strokeStyle = card; ctx.strokeText(shortName, lx, ly);
-    ctx.fillStyle = isSelectedTarget ? '#d95b26' : fg; ctx.fillText(shortName, lx, ly);
-  });
 
   const eleSeries = getActiveElevationSeries();
   if (scrubIndex !== null && eleSeries.pts[scrubIndex]) {
@@ -1437,9 +1501,10 @@ function drawMap() {
       ctx.beginPath(); ctx.arc(gx,gy,5.5,0,Math.PI*2); ctx.fillStyle='#0284c7'; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#fff'; ctx.stroke();
     }
   }
-  const barKm = state.zoomFocus ? 1 : 2, barPx = (barKm / 111.1) * scale, bx = 14, by = H - 14;
+  const barKm = testTrack ? (testTrack.km < 0.8 ? 0.1 : testTrack.km < 2.5 ? 0.25 : 1) : (state.zoomFocus ? 1 : 2);
+  const barPx = (barKm / 111.1) * scale, bx = 14, by = H - 14;
   ctx.strokeStyle = fg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(bx,by-4); ctx.lineTo(bx,by); ctx.lineTo(bx+barPx,by); ctx.lineTo(bx+barPx,by-4); ctx.stroke();
-  ctx.font = '600 12px ui-monospace, monospace'; ctx.fillStyle = fg; ctx.fillText(`${barKm} km`, bx + barPx + 6, by + 1);
+  ctx.font = '600 12px ui-monospace, monospace'; ctx.fillStyle = fg; ctx.fillText(barKm < 1 ? `${Math.round(barKm * 1000)}m` : `${barKm} km`, bx + barPx + 6, by + 1);
   ctx.font = '700 12px -apple-system, sans-serif'; ctx.fillStyle = muted; ctx.fillText('▲ N', 12, 22);
 }
 
@@ -1941,31 +2006,33 @@ function renderLiveTrailHud() {
   const hud = document.getElementById('liveProgressHud');
   if (!hud) return;
   if (!liveGps) { hud.style.display = 'none'; hud.innerHTML = ''; return; }
-  const tr = getTrackForDay(state.selectedDay);
+  const tr = testTrack || getTrackForDay(state.selectedDay);
   const curDay = DAYS[state.selectedDay];
   const prog = calcLiveTrailProgress(liveGps, tr);
   if (!prog) { hud.style.display = 'none'; return; }
 
   const isFar = prog.offTrailM >= 30000;
-  const isOffTrail = !isFar && prog.offTrailM > 150;
+  const offThreshM = testTrack ? 50 : 150;
+  const isOffTrail = !isFar && prog.offTrailM > offThreshM;
   hud.style.display = 'block';
   hud.classList.toggle('off-trail', isOffTrail);
 
   if (isFar) {
     const kmAway = Math.round(prog.offTrailM / 1000);
     hud.innerHTML = `<div class="live-hud-top" style="margin-bottom:0;">
-      <span>${isHe() ? `📍 מיקום GPS חי (${kmAway.toLocaleString()} ק״מ מיום ${curDay.day})` : `📍 Live GPS (${kmAway.toLocaleString()} km from Day ${curDay.day})`}</span>
-      <span class="small muted">${isHe() ? 'נסו סימולציה בטאב שטח' : 'Try Simulate in Field tab'}</span>
+      <span>${isHe() ? `📍 מיקום GPS חי (${kmAway.toLocaleString()} ק״מ מ${testTrack ? testTrack.name : `יום ${curDay.day}`})` : `📍 Live GPS (${kmAway.toLocaleString()} km from ${testTrack ? testTrack.name : `Day ${curDay.day}`})`}</span>
+      <span class="small muted">${isHe() ? 'נסו בדיקת GPS מקומית בטאב שטח' : 'Try Local GPS Test in Field tab'}</span>
     </div>`;
     return;
   }
 
   const badge = isOffTrail
     ? `<span class="badge b-red mono">⚠️ ${isHe() ? `סטייה ${prog.offTrailM}מ׳ מהשביל` : `Off trail ${prog.offTrailM}m`}</span>`
-    : `<span class="badge b-green mono">${liveGps.simulated ? 'SIM' : 'GPS'} · ${prog.pctDone}%</span>`;
-  const title = isHe()
-    ? `התקדמות ל${curDay.toHe} (יום ${curDay.day})`
-    : `Progress to ${curDay.to} (Day ${curDay.day})`;
+    : `<span class="badge b-green mono">${liveGps.simulated ? 'SIM' : 'GPS'} · ${prog.pctDone}%${testTrack ? ` · ±${liveGps.acc}m` : ''}</span>`;
+  const title = testTrack
+    ? (isHe() ? `🧪 בדיקה מקומית: ${testTrack.name}` : `🧪 Local Test: ${testTrack.name}`)
+    : (isHe() ? `התקדמות ל${curDay.toHe} (יום ${curDay.day})` : `Progress to ${curDay.to} (Day ${curDay.day})`);
+  const remLabel = prog.remKm < 1 ? `${Math.round(prog.remKm * 1000)} m` : `${prog.remKm.toFixed(1)} km`;
 
   hud.innerHTML = `
     <div class="live-hud-top">
@@ -1973,12 +2040,107 @@ function renderLiveTrailHud() {
       ${badge}
     </div>
     <div class="live-hud-grid">
-      <div class="live-hud-tile"><div class="live-hud-val mono">${prog.remKm.toFixed(1)} km</div><div class="live-hud-lbl">${isHe() ? 'נותרו' : 'Remaining'}</div></div>
+      <div class="live-hud-tile"><div class="live-hud-val mono">${remLabel}</div><div class="live-hud-lbl">${isHe() ? 'נותרו' : 'Remaining'}</div></div>
       <div class="live-hud-tile"><div class="live-hud-val mono">+${prog.remGain}m</div><div class="live-hud-lbl">${isHe() ? 'עלייה נותרת' : 'Climb Left'}</div></div>
       <div class="live-hud-tile"><div class="live-hud-val mono">${fmtHours(prog.remMoving)}</div><div class="live-hud-lbl">${isHe() ? 'זמן הליכה' : 'Est. Left'}</div></div>
     </div>
     <div class="live-hud-bar"><div class="live-hud-fill" style="width:${prog.pctDone}%;"></div></div>
   `;
+}
+
+function parseGpxToTrack(xmlText, fallbackName) {
+  const doc = new DOMParser().parseFromString(xmlText, 'application/xml');
+  if (doc.querySelector('parsererror')) throw new Error('Invalid GPX XML');
+  let rawEls = [...doc.querySelectorAll('trkpt')];
+  if (!rawEls.length) rawEls = [...doc.querySelectorAll('rtept')];
+  if (rawEls.length < 2) throw new Error('GPX has fewer than 2 points');
+  const nameEl = doc.querySelector('trk > name, rte > name, metadata > name');
+  const name = (nameEl && nameEl.textContent.trim()) || fallbackName || 'Local GPX';
+
+  const raw = rawEls.map(el => {
+    const lat = parseFloat(el.getAttribute('lat'));
+    const lon = parseFloat(el.getAttribute('lon'));
+    const eleEl = el.querySelector('ele');
+    const ele = eleEl ? parseFloat(eleEl.textContent) || 0 : 0;
+    return [lat, lon, ele];
+  }).filter(p => !isNaN(p[0]) && !isNaN(p[1]));
+  if (raw.length < 2) throw new Error('No valid coordinates in GPX');
+
+  const cum = [0];
+  let gain = 0, loss = 0, minEle = Infinity, maxEle = -Infinity, maxIdx = 0;
+  for (let i = 0; i < raw.length; i++) {
+    const e = raw[i][2];
+    if (e < minEle) minEle = e;
+    if (e > maxEle) { maxEle = e; maxIdx = i; }
+    if (i > 0) {
+      cum.push(cum[i - 1] + haversineKm(raw[i - 1][0], raw[i - 1][1], raw[i][0], raw[i][1]));
+      const de = e - raw[i - 1][2];
+      if (de > 0) gain += de; else loss += -de;
+    }
+  }
+  const totalKm = cum[cum.length - 1];
+  const step = Math.max(1, Math.floor(raw.length / 120));
+  const idxs = new Set([0, maxIdx, raw.length - 1]);
+  for (let i = 0; i < raw.length; i += step) idxs.add(i);
+  const pts = [...idxs].sort((a, b) => a - b).map(i => [
+    +raw[i][0].toFixed(5), +raw[i][1].toFixed(5), Math.round(raw[i][2]), +cum[i].toFixed(3)
+  ]);
+  return {
+    name, km: +totalKm.toFixed(2), gain: Math.round(gain), loss: Math.round(loss),
+    minEle: Math.round(minEle), maxEle: Math.round(maxEle),
+    startEle: Math.round(raw[0][2]), endEle: Math.round(raw[raw.length - 1][2]),
+    peak: { lat: +raw[maxIdx][0].toFixed(5), lon: +raw[maxIdx][1].toFixed(5), ele: Math.round(raw[maxIdx][2]), km: +cum[maxIdx].toFixed(2) },
+    pts
+  };
+}
+
+function createLocalTestLoopFromPos(pos) {
+  const lat0 = pos.lat, lon0 = pos.lon, ele0 = pos.ele || 50;
+  const dLat = 0.0009; // ~100m North
+  const dLon = 0.0009 / Math.max(0.2, Math.cos(lat0 * Math.PI / 180)); // ~100m East
+  const corners = [
+    [lat0, lon0],
+    [lat0 + dLat, lon0],
+    [lat0 + dLat, lon0 + dLon],
+    [lat0, lon0 + dLon],
+    [lat0, lon0]
+  ];
+  const pts = [];
+  let cumKm = 0;
+  for (let s = 0; s < 4; s++) {
+    const [aLat, aLon] = corners[s], [bLat, bLon] = corners[s + 1];
+    const steps = 10;
+    for (let k = (s === 0 ? 0 : 1); k <= steps; k++) {
+      const f = k / steps;
+      const lat = aLat + (bLat - aLat) * f, lon = aLon + (bLon - aLon) * f;
+      if (pts.length) cumKm += haversineKm(pts[pts.length - 1][0], pts[pts.length - 1][1], lat, lon);
+      pts.push([+lat.toFixed(5), +lon.toFixed(5), Math.round(ele0), +cumKm.toFixed(3)]);
+    }
+  }
+  return {
+    name: isHe() ? 'לולאת בדיקה מקומית (400 מ׳)' : 'Local 400m Test Loop',
+    km: +cumKm.toFixed(2), gain: 0, loss: 0,
+    minEle: Math.round(ele0), maxEle: Math.round(ele0),
+    startEle: Math.round(ele0), endEle: Math.round(ele0),
+    peak: { lat: pts[20][0], lon: pts[20][1], ele: Math.round(ele0), km: pts[20][3] },
+    pts
+  };
+}
+
+function activateTestTrack(tr) {
+  testTrack = tr;
+  scrubIndex = null;
+  switchTab('route');
+  renderRouteTab();
+  requestLiveGps();
+  showToast(isHe() ? `מצב בדיקה פעיל: ${tr.name}` : `Local test active: ${tr.name}`);
+}
+
+function exitTestTrack() {
+  testTrack = null;
+  scrubIndex = null;
+  renderRouteTab();
+  showToast(isHe() ? 'חזרה למסלול Carros de Foc' : 'Returned to Carros de Foc');
 }
 
 function stopLiveGps(silent) {
@@ -2023,14 +2185,19 @@ function toggleLiveGps() {
 
 function simulateContraixGps() {
   stopLiveGps(true);
+  testTrack = null;
   liveGps = { lat:42.58924, lon:0.91060, ele:2746, acc:6, simulated:true, ts: Date.now() };
   updateGpsUI(); showToast(isHe() ? 'סימולציית GPS: קול דה קונטרייקס (2,746 מ׳)' : 'Simulated GPS at Coll de Contraix (2,746m)');
 }
 function updateGpsUI() {
   const mini = document.getElementById('gpsMiniStatus');
   if (liveGps && mini) {
-    const dPark = haversineKm(liveGps.lat, liveGps.lon, 42.585, 0.96);
-    mini.textContent = liveGps.simulated ? 'SIM: Contraix 2,746m' : dPark < 30 ? `GPS ±${liveGps.acc}m` : `${Math.round(dPark)} km away`;
+    if (testTrack) {
+      mini.textContent = `TEST GPS ±${liveGps.acc}m`;
+    } else {
+      const dPark = haversineKm(liveGps.lat, liveGps.lon, 42.585, 0.96);
+      mini.textContent = liveGps.simulated ? 'SIM: Contraix 2,746m' : dPark < 30 ? `GPS ±${liveGps.acc}m` : `${Math.round(dPark)} km away`;
+    }
   }
   syncGpsButtons();
   renderLiveTrailHud();
@@ -2039,10 +2206,52 @@ function updateGpsUI() {
 document.getElementById('gpsBtn').addEventListener('click', toggleLiveGps);
 document.getElementById('fieldGpsBtn').addEventListener('click', toggleLiveGps);
 document.getElementById('simGpsBtn').addEventListener('click', simulateContraixGps);
+document.getElementById('exitTestModeBtn').addEventListener('click', exitTestTrack);
+
+document.getElementById('createLocalLoopBtn').addEventListener('click', () => {
+  if (liveGps && !liveGps.simulated) {
+    activateTestTrack(createLocalTestLoopFromPos(liveGps));
+    return;
+  }
+  if (!navigator.geolocation) return showToast(isHe() ? 'GPS לא נתמך בדפדפן' : 'Geolocation not supported');
+  showToast(isHe() ? 'מאתר מיקום נוכחי ליצירת מסלול בדיקה...' : 'Getting current GPS for local test loop...');
+  navigator.geolocation.getCurrentPosition(pos => {
+    liveGps = {
+      lat: pos.coords.latitude, lon: pos.coords.longitude,
+      ele: pos.coords.altitude ? Math.round(pos.coords.altitude) : null,
+      acc: Math.round(pos.coords.accuracy || 0), simulated: false, ts: Date.now()
+    };
+    activateTestTrack(createLocalTestLoopFromPos(liveGps));
+  }, () => {
+    showToast(isHe() ? 'לא התקבל GPS — אשרו הרשאת מיקום ונסו בחוץ' : 'GPS unavailable — allow location & try outdoors');
+  }, { enableHighAccuracy: true, timeout: 12000 });
+});
+
+document.getElementById('loadTestGpxInput').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const tr = parseGpxToTrack(r.result, file.name.replace(/\.gpx$/i, ''));
+      activateTestTrack(tr);
+    } catch (err) {
+      showToast(isHe() ? 'קובץ GPX לא תקין' : 'Invalid GPX file');
+    }
+  };
+  r.readAsText(file);
+  e.target.value = '';
+});
 
 function renderField() {
   const diff = Math.max(0, new Date('2027-07-28T07:30:00+02:00').getTime() - Date.now());
   const days = Math.floor(diff/86400000), hours = Math.floor((diff%86400000)/3600000), weeks = Math.floor(days/7);
+  document.getElementById('testCardTitle').textContent = isHe() ? '🧪 בדיקת GPS מקומית' : '🧪 Local GPS Field Test';
+  document.getElementById('testCardBadge').textContent = isHe() ? 'עובד במצב טיסה' : 'Airplane Mode Ready';
+  document.getElementById('testCardDesc').textContent = isHe()
+    ? 'בדקו שהכל עובד 100% אופליין כבר מהבית: צרו לולאת בדיקה של 400 מ׳ במיקום הנוכחי או טענו כל קובץ GPX מהטלפון, הפעילו מצב טיסה וצאו להליכה קצרה.'
+    : 'Test offline GPS tracking from home: generate a 400m walking loop at your current spot or load any local .gpx file, then turn on Airplane Mode and walk it.';
+  document.getElementById('createLocalLoopBtn').textContent = isHe() ? '📍 צור מסלול בדיקה כאן (400 מ׳)' : '📍 Create 400m Test Loop Here';
+  document.getElementById('loadTestGpxLbl').textContent = isHe() ? '📂 טען קובץ GPX מקומי' : '📂 Load Local .gpx';
   document.getElementById('countdownDisplay').innerHTML = `
     <div style="padding:10px;border-radius:10px;background:var(--secondary);"><div class="mono" style="font-size:22px;font-weight:800;">${days}</div><div class="small muted">${t('days')}</div></div>
     <div style="padding:10px;border-radius:10px;background:var(--secondary);"><div class="mono" style="font-size:22px;font-weight:800;">${weeks}</div><div class="small muted">${t('weeks')}</div></div>
