@@ -1,4 +1,4 @@
-const CACHE = 'cdf-companion-v9';
+const CACHE = 'cdf-companion-v10';
 const PRECACHE_URLS = [
   './',
   './index.html',
