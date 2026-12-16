@@ -1133,7 +1133,7 @@ function bearingStr(lat1, lon1, lat2, lon2) {
 function xmlEscape(s) {
   return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 }
-function buildGpxXml(dayIndices, docName) {
+function buildGpxXml(dayIndices, docName, useMainDefaults) {
   const idxSet = new Set(dayIndices);
   const wpts = [];
   ALL_MAP_NODES.forEach(n => {
@@ -1147,14 +1147,18 @@ function buildGpxXml(dayIndices, docName) {
     }
   });
   const trks = dayIndices.map(i => {
-    const d = DAYS[i], tr = getTrackForDay(i);
+    const d = DAYS[i];
+    const key = useMainDefaults ? (d.hasVariants ? d.variants[0].key : d.trackKey) : getTrackKeyForDay(i);
+    const tr = TRACKS[key];
+    const varObj = d.hasVariants ? d.variants.find(v => v.key === key) : null;
+    const trkTitle = varObj ? `Day ${d.day} (${varObj.label}): ${d.from} to ${d.to}` : `Day ${d.day}: ${d.from} to ${d.to}`;
     const pts = tr.pts.map(pt => `      <trkpt lat="${pt[0]}" lon="${pt[1]}"><ele>${pt[2]}</ele></trkpt>`).join('\n');
-    return `  <trk>\n    <name>${xmlEscape(`Day ${d.day}: ${d.from} to ${d.to}`)}</name>\n    <trkseg>\n${pts}\n    </trkseg>\n  </trk>`;
+    return `  <trk>\n    <name>${xmlEscape(trkTitle)}</name>\n    <trkseg>\n${pts}\n    </trkseg>\n  </trk>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Carros de Foc Trail Companion" xmlns="http://www.topografix.com/GPX/1/1">\n  <metadata><name>${xmlEscape(docName)}</name><time>${new Date().toISOString()}</time></metadata>\n${wpts.join('\n')}\n${trks.join('\n')}\n</gpx>\n`;
 }
-function downloadGpx(dayIndices, filename, label) {
-  const xml = buildGpxXml(dayIndices, label);
+function downloadGpx(dayIndices, filename, label, useMainDefaults) {
+  const xml = buildGpxXml(dayIndices, label, useMainDefaults);
   const url = URL.createObjectURL(new Blob([xml], { type: 'application/gpx+xml' }));
   const a = document.createElement('a');
   a.href = url; a.download = filename; a.click();
@@ -1289,7 +1293,7 @@ function renderRouteTab() {
     downloadGpx([state.selectedDay], `carros-de-foc-${key}.gpx`, `Carros de Foc - Day ${curDay.day} (${curDay.from} to ${curDay.to})`);
   });
   document.getElementById('dlAllGpxBtn').addEventListener('click', () => {
-    downloadGpx(DAYS.map((_, i) => i), 'carros-de-foc-full-7-days.gpx', 'Carros de Foc - Full 7-Day Loop');
+    downloadGpx(DAYS.map((_, i) => i), 'carros-de-foc-full-7-days.gpx', 'Carros de Foc - Full 7-Day Loop (Main Route)', true);
   });
 
   document.getElementById('zoomToggleBtn').classList.toggle('active', state.zoomFocus);
