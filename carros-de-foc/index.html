@@ -496,7 +496,7 @@
               <h2 class="section-title" data-i18n="ref_title">6-Night Refuge Booking Tracker</h2>
               <div class="small muted" data-i18n="ref_sub">Tap any status badge to update (Closed → Open → Booked → Paid)</div>
             </div>
-            <span class="badge b-green mono" id="refugeProgressBadge">2/6 Open</span>
+            <span class="badge b-green mono" id="refugeProgressBadge">6/6 Open</span>
           </div>
           <div id="refugeList"></div>
           <a href="https://carrosdefoc.refusonline.com/en/online-map-reservations" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-full" style="margin-top:6px;" data-i18n="ref_portal">
@@ -949,12 +949,12 @@ const DAYS = [
 ];
 
 const DEFAULT_REFUGES = [
-  { id:"amitges", night:1, name:"Refugi d'Amitges", nameHe:"בקתת אמיטג׳ס (Amitges)", date:"Wed, 28 Jul 2027", dateHe:"ד׳, 28.7.2027", ele:2365, lat:42.59671, lon:0.98458, phone:"+34973250109", status:"open", card:true, detail:"6 beds confirmed (F/B & H/B) · Checked 10 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 10.12.2026", note:"" },
-  { id:"colomers", night:2, name:"Refugi de Colomèrs", nameHe:"בקתת קולומרס (Colomèrs)", date:"Thu, 29 Jul 2027", dateHe:"ה׳, 29.7.2027", ele:2135, lat:42.62424, lon:0.92059, phone:"+34973253008", status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
-  { id:"ventosa", night:3, name:"Refugi Ventosa i Calvell", nameHe:"בקתת ונטוסה (Ventosa)", date:"Fri, 30 Jul 2027", dateHe:"ו׳, 30.7.2027", ele:2211, lat:42.60530, lon:0.87739, phone:"+34973297090", status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
-  { id:"estany_llong", night:4, name:"Refugi d'Estany Llong", nameHe:"בקתת אסטני לונג (Estany Llong)", date:"Sat, 31 Jul 2027", dateHe:"ש׳, 31.7.2027", ele:1985, lat:42.57259, lon:0.94236, phone:"+34973299545", status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
-  { id:"colomina", night:5, name:"Refugi Colomina (FEEC)", nameHe:"בקתת קולומינה (Colomina)", date:"Sun, 1 Aug 2027", dateHe:"א׳, 1.8.2027", ele:2417, lat:42.51947, lon:1.00129, phone:"+34973252000", status:"closed", card:false, detail:"tancat · Waiting for 2027 season release", detailHe:"סגורה עדיין · ממתינה לפתיחת עונת 2027", note:"" },
-  { id:"jm_blanc", night:6, name:"Refugi Josep Maria Blanc", nameHe:"בקתת ז׳וזפ מריה בלנק (JM Blanc)", date:"Mon, 2 Aug 2027", dateHe:"ב׳, 2.8.2027", ele:2316, lat:42.54568, lon:1.04404, phone:"+34973250108", status:"open", card:false, detail:"6 beds confirmed (F/B & H/B) · Checked 10 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 10.12.2026", note:"" }
+  { id:"amitges", night:1, name:"Refugi d'Amitges", nameHe:"בקתת אמיטג׳ס (Amitges)", date:"Wed, 28 Jul 2027", dateHe:"ד׳, 28.7.2027", ele:2365, lat:42.59671, lon:0.98458, phone:"+34973250109", status:"open", card:true, detail:"6 beds open (F/B & H/B) · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 16.12.2026", note:"" },
+  { id:"colomers", night:2, name:"Refugi de Colomèrs", nameHe:"בקתת קולומרס (Colomèrs)", date:"Thu, 29 Jul 2027", dateHe:"ה׳, 29.7.2027", ele:2135, lat:42.62424, lon:0.92059, phone:"+34973253008", status:"open", card:false, detail:"6 beds open · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות · נבדק 16.12.2026", note:"" },
+  { id:"ventosa", night:3, name:"Refugi Ventosa i Calvell", nameHe:"בקתת ונטוסה (Ventosa)", date:"Fri, 30 Jul 2027", dateHe:"ו׳, 30.7.2027", ele:2211, lat:42.60530, lon:0.87739, phone:"+34973297090", status:"open", card:false, detail:"6 beds open · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות · נבדק 16.12.2026", note:"" },
+  { id:"estany_llong", night:4, name:"Refugi d'Estany Llong", nameHe:"בקתת אסטני לונג (Estany Llong)", date:"Sat, 31 Jul 2027", dateHe:"ש׳, 31.7.2027", ele:1985, lat:42.57259, lon:0.94236, phone:"+34973299545", status:"open", card:false, detail:"6 beds open · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות · נבדק 16.12.2026", note:"" },
+  { id:"colomina", night:5, name:"Refugi Colomina (FEEC)", nameHe:"בקתת קולומינה (Colomina)", date:"Sun, 1 Aug 2027", dateHe:"א׳, 1.8.2027", ele:2417, lat:42.51947, lon:1.00129, phone:"+34973252000", status:"open", card:false, detail:"6 beds open · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות · נבדק 16.12.2026", note:"" },
+  { id:"jm_blanc", night:6, name:"Refugi Josep Maria Blanc", nameHe:"בקתת ז׳וזפ מריה בלנק (JM Blanc)", date:"Mon, 2 Aug 2027", dateHe:"ב׳, 2.8.2027", ele:2316, lat:42.54568, lon:1.04404, phone:"+34973250108", status:"open", card:false, detail:"6 beds open (F/B & H/B) · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 16.12.2026", note:"" }
 ];
 
 const ALL_MAP_NODES = [
@@ -983,9 +983,11 @@ const STAMP_LIST = [
 
 const STORAGE_KEY = 'cdf_companion_v2';
 const VARIANT_DEFAULTS_VERSION = 2;
+const REFUGE_DEFAULTS_VERSION = 2;
 const defaultState = {
   lang: 'en',
   variantDefaultsVersion: VARIANT_DEFAULTS_VERSION,
+  refugeDefaultsVersion: REFUGE_DEFAULTS_VERSION,
   activeTab: 'route', selectedDay: 0, day1Variant: 'day1_2', day3Variant: 'day3_2', zoomFocus: false,
   showPhotos: true, photoScope: 'day', selectedPhotoId: null, shotsTaken: {},
   pace: { startMin: 450, flatSpeed: 3.8, climbRate: 380, descRate: 500, breaksMin: 60, packFactor: 1.05 },
@@ -1014,10 +1016,19 @@ function loadState() {
       budget: { ...defaultState.budget, ...(parsed.budget || {}) },
       refuges: mergedRefuges, gear: mergedGear
     };
+    let dirty = false;
     if (!parsed.variantDefaultsVersion || parsed.variantDefaultsVersion < VARIANT_DEFAULTS_VERSION) {
       migrated.day1Variant = 'day1_2';
       migrated.day3Variant = 'day3_2';
       migrated.variantDefaultsVersion = VARIANT_DEFAULTS_VERSION;
+      dirty = true;
+    }
+    if (!parsed.refugeDefaultsVersion || parsed.refugeDefaultsVersion < REFUGE_DEFAULTS_VERSION) {
+      migrated.refuges = migrated.refuges.map(r => r.status === 'closed' ? { ...r, status: 'open' } : r);
+      migrated.refugeDefaultsVersion = REFUGE_DEFAULTS_VERSION;
+      dirty = true;
+    }
+    if (dirty) {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated)); } catch (e) {}
     }
     return migrated;
