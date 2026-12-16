@@ -1,7 +1,7 @@
 {
   "name": "Carros de Foc \u00b7 Trail Companion",
   "short_name": "Carros de Foc",
-  "description": "Offline mobile trekking companion for Aig\u00fcestortes Carros de Foc with 9 GPX tracks, pace planner, refuge tracker, and gear matrix.",
+  "description": "Offline mobile trekking companion for Aig\u00fcestortes Carros de Foc with 10 GPX tracks, pace planner, refuge tracker, and gear matrix.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#101614",
