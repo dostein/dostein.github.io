@@ -490,13 +490,14 @@
   <section id="view-refuges" class="view">
     <div class="two-col">
       <div>
+        <div class="card" id="bookingVaultCard"></div>
         <div class="card">
           <div class="section-head">
             <div>
               <h2 class="section-title" data-i18n="ref_title">6-Night Refuge Booking Tracker</h2>
               <div class="small muted" data-i18n="ref_sub">Tap any status badge to update (Closed → Open → Booked → Paid)</div>
             </div>
-            <span class="badge b-green mono" id="refugeProgressBadge">6/6 Open</span>
+            <span class="badge b-blue mono" id="refugeProgressBadge">6/6 Booked</span>
           </div>
           <div id="refugeList"></div>
           <a href="https://carrosdefoc.refusonline.com/en/online-map-reservations" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-full" style="margin-top:6px;" data-i18n="ref_portal">
@@ -949,12 +950,12 @@ const DAYS = [
 ];
 
 const DEFAULT_REFUGES = [
-  { id:"amitges", night:1, name:"Refugi d'Amitges", nameHe:"בקתת אמיטג׳ס (Amitges)", date:"Wed, 28 Jul 2027", dateHe:"ד׳, 28.7.2027", ele:2365, lat:42.59671, lon:0.98458, phone:"+34973250109", status:"open", card:true, detail:"6 beds open (F/B & H/B) · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 16.12.2026", note:"" },
-  { id:"colomers", night:2, name:"Refugi de Colomèrs", nameHe:"בקתת קולומרס (Colomèrs)", date:"Thu, 29 Jul 2027", dateHe:"ה׳, 29.7.2027", ele:2135, lat:42.62424, lon:0.92059, phone:"+34973253008", status:"open", card:false, detail:"6 beds open · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות · נבדק 16.12.2026", note:"" },
-  { id:"ventosa", night:3, name:"Refugi Ventosa i Calvell", nameHe:"בקתת ונטוסה (Ventosa)", date:"Fri, 30 Jul 2027", dateHe:"ו׳, 30.7.2027", ele:2211, lat:42.60530, lon:0.87739, phone:"+34973297090", status:"open", card:false, detail:"6 beds open · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות · נבדק 16.12.2026", note:"" },
-  { id:"estany_llong", night:4, name:"Refugi d'Estany Llong", nameHe:"בקתת אסטני לונג (Estany Llong)", date:"Sat, 31 Jul 2027", dateHe:"ש׳, 31.7.2027", ele:1985, lat:42.57259, lon:0.94236, phone:"+34973299545", status:"open", card:false, detail:"6 beds open · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות · נבדק 16.12.2026", note:"" },
-  { id:"colomina", night:5, name:"Refugi Colomina (FEEC)", nameHe:"בקתת קולומינה (Colomina)", date:"Sun, 1 Aug 2027", dateHe:"א׳, 1.8.2027", ele:2417, lat:42.51947, lon:1.00129, phone:"+34973252000", status:"open", card:false, detail:"6 beds open · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות · נבדק 16.12.2026", note:"" },
-  { id:"jm_blanc", night:6, name:"Refugi Josep Maria Blanc", nameHe:"בקתת ז׳וזפ מריה בלנק (JM Blanc)", date:"Mon, 2 Aug 2027", dateHe:"ב׳, 2.8.2027", ele:2316, lat:42.54568, lon:1.04404, phone:"+34973250108", status:"open", card:false, detail:"6 beds open (F/B & H/B) · Checked 16 Dec 2026", detailHe:"6 מיטות פנויות (חצי/פנסיון מלא) · נבדק 16.12.2026", note:"" }
+  { id:"amitges", night:1, name:"Refugi d'Amitges", nameHe:"בקתת אמיטג׳ס (Amitges)", date:"Wed, 28 Jul 2027", dateHe:"ד׳, 28.7.2027", ele:2365, lat:42.59671, lon:0.98458, phone:"+34973250109", status:"booked", card:true, detail:"6 beds booked · Deposit paid", detailHe:"6 מיטות הוזמנו · מקדמה שולמה", note:"" },
+  { id:"colomers", night:2, name:"Refugi de Colomèrs", nameHe:"בקתת קולומרס (Colomèrs)", date:"Thu, 29 Jul 2027", dateHe:"ה׳, 29.7.2027", ele:2135, lat:42.62424, lon:0.92059, phone:"+34973253008", status:"booked", card:false, detail:"6 beds booked · Deposit paid", detailHe:"6 מיטות הוזמנו · מקדמה שולמה", note:"" },
+  { id:"ventosa", night:3, name:"Refugi Ventosa i Calvell", nameHe:"בקתת ונטוסה (Ventosa)", date:"Fri, 30 Jul 2027", dateHe:"ו׳, 30.7.2027", ele:2211, lat:42.60530, lon:0.87739, phone:"+34973297090", status:"booked", card:false, detail:"6 beds booked · Deposit paid", detailHe:"6 מיטות הוזמנו · מקדמה שולמה", note:"" },
+  { id:"estany_llong", night:4, name:"Refugi d'Estany Llong", nameHe:"בקתת אסטני לונג (Estany Llong)", date:"Sat, 31 Jul 2027", dateHe:"ש׳, 31.7.2027", ele:1985, lat:42.57259, lon:0.94236, phone:"+34973299545", status:"booked", card:false, detail:"6 beds booked · Deposit paid", detailHe:"6 מיטות הוזמנו · מקדמה שולמה", note:"" },
+  { id:"colomina", night:5, name:"Refugi Colomina (FEEC)", nameHe:"בקתת קולומינה (Colomina)", date:"Sun, 1 Aug 2027", dateHe:"א׳, 1.8.2027", ele:2417, lat:42.51947, lon:1.00129, phone:"+34973252000", status:"booked", card:false, detail:"6 beds booked · Deposit paid", detailHe:"6 מיטות הוזמנו · מקדמה שולמה", note:"" },
+  { id:"jm_blanc", night:6, name:"Refugi Josep Maria Blanc", nameHe:"בקתת ז׳וזפ מריה בלנק (JM Blanc)", date:"Mon, 2 Aug 2027", dateHe:"ב׳, 2.8.2027", ele:2316, lat:42.54568, lon:1.04404, phone:"+34973250108", status:"booked", card:false, detail:"6 beds booked · Deposit paid", detailHe:"6 מיטות הוזמנו · מקדמה שולמה", note:"" }
 ];
 
 const ALL_MAP_NODES = [
@@ -983,7 +984,7 @@ const STAMP_LIST = [
 
 const STORAGE_KEY = 'cdf_companion_v2';
 const VARIANT_DEFAULTS_VERSION = 2;
-const REFUGE_DEFAULTS_VERSION = 2;
+const REFUGE_DEFAULTS_VERSION = 3;
 const defaultState = {
   lang: 'en',
   variantDefaultsVersion: VARIANT_DEFAULTS_VERSION,
@@ -1024,7 +1025,7 @@ function loadState() {
       dirty = true;
     }
     if (!parsed.refugeDefaultsVersion || parsed.refugeDefaultsVersion < REFUGE_DEFAULTS_VERSION) {
-      migrated.refuges = migrated.refuges.map(r => r.status === 'closed' ? { ...r, status: 'open' } : r);
+      migrated.refuges = migrated.refuges.map(r => (r.status === 'closed' || r.status === 'open') ? { ...r, status: 'booked' } : r);
       migrated.refugeDefaultsVersion = REFUGE_DEFAULTS_VERSION;
       dirty = true;
     }
@@ -1760,7 +1761,106 @@ function buildCrewSummaryText() {
   return lines.join('\n');
 }
 
+const BOOKING_VAULT = {"v":1,"iter":200000,"salt":"axR6e1Q7r14FKR3e9v0krg==","iv":"zWNQElTZt/PIxIoI","ct":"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"};
+let unlockedBooking = null;
+try {
+  const cached = sessionStorage.getItem('cdf_vault_unlocked');
+  if (cached) unlockedBooking = JSON.parse(cached);
+} catch (e) {}
+
+async function unlockBookingVault(password) {
+  if (!window.crypto || !window.crypto.subtle) {
+    throw new Error(isHe() ? 'הדפדפן לא תומך בפענוח מוצפן (נדרש HTTPS)' : 'Web Crypto requires HTTPS');
+  }
+  const b64ToU8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const enc = new TextEncoder();
+  const keyMat = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64ToU8(BOOKING_VAULT.salt), iterations: BOOKING_VAULT.iter, hash: 'SHA-256' },
+    keyMat,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['decrypt']
+  );
+  const ptBuf = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: b64ToU8(BOOKING_VAULT.iv) },
+    key,
+    b64ToU8(BOOKING_VAULT.ct)
+  );
+  unlockedBooking = JSON.parse(new TextDecoder().decode(ptBuf));
+  try { sessionStorage.setItem('cdf_vault_unlocked', JSON.stringify(unlockedBooking)); } catch (e) {}
+}
+
+function renderBookingVault() {
+  const card = document.getElementById('bookingVaultCard');
+  if (!card) return;
+  if (!unlockedBooking) {
+    card.style.borderColor = 'var(--card-border)';
+    card.innerHTML = `
+      <div class="section-head" style="margin-bottom:6px;">
+        <h2 class="section-title">🔒 ${isHe() ? 'כספת פרטי הזמנה (מוגן בסיסמה)' : 'Booking Details Vault (Encrypted)'}</h2>
+        <span class="badge b-muted mono">AES-256</span>
+      </div>
+      <p class="small muted" style="margin:0 0 10px;">${isHe() ? 'מספר ההזמנה, פירוט המקדמות, הארוחות (כולל פיקניקים) ואיסוף ה-Forfait מוצפנים. הזינו את סיסמת הקבוצה:' : 'Booking number, paid deposits, meal plans, and Forfait pickup details are encrypted. Enter the group passphrase:'}</p>
+      <div style="display:flex; gap:8px;">
+        <input type="password" id="vaultPassInput" class="text-input" autocomplete="off" placeholder="${isHe() ? 'סיסמת הקבוצה...' : 'Group passphrase...'}" />
+        <button class="btn btn-primary" id="vaultUnlockBtn" style="flex-shrink:0;">🔓 ${isHe() ? 'פתח' : 'Unlock'}</button>
+      </div>
+    `;
+    const inp = document.getElementById('vaultPassInput');
+    const doUnlock = async () => {
+      const pw = (inp.value || '').trim();
+      if (!pw) return;
+      try {
+        await unlockBookingVault(pw);
+        renderRefuges();
+        showToast(isHe() ? 'פרטי ההזמנה נפתחו! 🔓' : 'Booking details unlocked! 🔓');
+      } catch (e) {
+        showToast(isHe() ? 'סיסמה שגויה' : 'Incorrect passphrase');
+        inp.select();
+      }
+    };
+    document.getElementById('vaultUnlockBtn').addEventListener('click', doUnlock);
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') doUnlock(); });
+    return;
+  }
+
+  const v = unlockedBooking;
+  card.style.borderColor = 'var(--success)';
+  card.innerHTML = `
+    <div class="section-head" style="margin-bottom:8px;">
+      <div>
+        <h2 class="section-title">🔓 ${isHe() ? 'אישור הזמנה מאומת' : 'Confirmed Booking Details'}</h2>
+        <div class="small muted mono">${isHe() ? 'מספר הזמנה / קבלה' : 'Booking / Receipt'}: <strong>${v.bookingNo}</strong></div>
+      </div>
+      <button class="btn" id="vaultLockBtn" style="padding:5px 10px;font-size:12px;">🔒 ${isHe() ? 'נעל' : 'Lock'}</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <div style="padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--success) 12%,var(--card));border:1px solid color-mix(in srgb,var(--success) 28%,transparent);">
+        <div class="small muted">${isHe() ? 'מקדמה ששולמה (סה״כ)' : 'Total Deposit Paid'}</div>
+        <div class="mono" style="font-size:16px;font-weight:800;color:var(--success);">€${v.totalDeposit.toLocaleString()}</div>
+      </div>
+      <div style="padding:8px 10px;border-radius:10px;background:var(--secondary);">
+        <div class="small muted">${isHe() ? 'מקדמה למטייל (6 אורחים)' : 'Deposit / Person (6)'}</div>
+        <div class="mono" style="font-size:16px;font-weight:800;">€${v.perPersonDeposit}</div>
+      </div>
+    </div>
+    <div class="small" style="line-height:1.6;">
+      <div>🎫 <strong>${isHe() ? 'איסוף Forfait (x6):' : 'Forfait Pickup (x6):'}</strong> ${isHe() ? v.forfait.dateHe : v.forfait.date} · ${isHe() ? v.forfait.pickupHe : v.forfait.pickup} (<span class="mono">€${v.forfait.deposit}</span> ${isHe() ? 'שולם' : 'paid'})</div>
+      <div>🥗 <strong>${isHe() ? 'תזונה בהזמנה:' : 'Dietary notes:'}</strong> ${isHe() ? v.dietaryHe : v.dietary}</div>
+      <div class="muted" style="margin-top:4px;">⚠️ ${isHe() ? v.rulesHe : v.rules}</div>
+    </div>
+  `;
+  document.getElementById('vaultLockBtn').addEventListener('click', () => {
+    unlockedBooking = null;
+    try { sessionStorage.removeItem('cdf_vault_unlocked'); } catch (e) {}
+    renderRefuges();
+    showToast(isHe() ? 'פרטי ההזמנה ננעלו 🔒' : 'Booking vault locked 🔒');
+  });
+}
+
 function renderRefuges() {
+  renderBookingVault();
   const openOrBooked = state.refuges.filter(r => r.status !== 'closed').length;
   const booked = state.refuges.filter(r => r.status === 'booked' || r.status === 'paid').length;
   document.getElementById('refugeProgressBadge').textContent = booked > 0
@@ -1772,6 +1872,10 @@ function renderRefuges() {
       ? `<a href="tel:${r.phone}" class="mono" style="color:var(--link);text-decoration:none;font-weight:600;">📞 ${fmtPhone(r.phone)}</a>`
       : '';
     const mapLink = `<a href="https://maps.google.com/?q=${r.lat},${r.lon}" target="_blank" rel="noopener noreferrer" style="color:var(--link);text-decoration:none;font-weight:600;">📍 ${isHe() ? 'מפה' : 'Map'}</a>`;
+    const vRef = unlockedBooking && unlockedBooking.refuges ? unlockedBooking.refuges[r.id] : null;
+    const detailLine = vRef
+      ? `<span style="color:var(--success);font-weight:600;">✓ ${isHe() ? vRef.mealHe : vRef.meal} · ${isHe() ? 'מקדמה' : 'Deposit'} €${vRef.deposit} (€${vRef.pp}/pp)</span>`
+      : `<span>${isHe() ? r.detailHe : r.detail}</span>`;
     return `<div class="refuge-card">
       <div class="refuge-top">
         <div><div class="small muted">${t('night')} ${r.night} · ${isHe() ? r.dateHe : r.date}</div><h3 class="refuge-name">${isHe() ? r.nameHe : r.name}</h3></div>
@@ -1782,7 +1886,7 @@ function renderRefuges() {
         <span>${r.card ? t('card_ok') : t('cash_pref')}</span>
         ${phoneLink}
         ${mapLink}
-        <span>${isHe() ? r.detailHe : r.detail}</span>
+        ${detailLine}
       </div>
       <input type="text" class="refuge-note-input" data-nidx="${idx}" placeholder="${t('ref_note_ph')}" value="${(r.note||'').replace(/"/g,'&quot;')}" />
     </div>`;
@@ -1805,11 +1909,24 @@ function renderRefuges() {
   const cashNights = state.refuges.filter(r => !r.card).length;
   const perPersonTotal = 6 * b.nightRate + 7 * b.extras + b.forfait;
   const perPersonCash = cashNights * b.nightRate + 7 * b.extras + b.forfait;
+  const paidBlock = unlockedBooking
+    ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <div style="padding:10px;border-radius:10px;background:color-mix(in srgb,var(--success) 12%,var(--card));border:1px solid color-mix(in srgb,var(--success) 28%,transparent);">
+          <div class="small muted">${isHe() ? 'יתרה משוערת למטייל (אחרי €201 מקדמה)' : 'Est. Balance / Person (after €201 paid)'}</div>
+          <div class="mono" style="font-size:17px;font-weight:800;color:var(--success);">€${Math.max(0, perPersonTotal - unlockedBooking.perPersonDeposit).toLocaleString()}</div>
+        </div>
+        <div style="padding:10px;border-radius:10px;background:color-mix(in srgb,var(--warning) 14%,var(--card));border:1px solid color-mix(in srgb,var(--warning) 30%,transparent);">
+          <div class="small muted">${isHe() ? 'מזומן נותר להביא למטייל' : 'Remaining Cash to Carry / Person'}</div>
+          <div class="mono" style="font-size:17px;font-weight:800;color:var(--warning);">€${Math.max(0, perPersonCash - unlockedBooking.cashDepositPP).toLocaleString()}</div>
+        </div>
+      </div>`
+    : '';
   document.getElementById('budgetReadout').innerHTML = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div style="padding:10px;border-radius:10px;background:var(--secondary);"><div class="small muted">${t('bud_pp_total')}</div><div class="mono" style="font-size:18px;font-weight:800;">€${perPersonTotal.toLocaleString()}</div></div>
       <div style="padding:10px;border-radius:10px;background:color-mix(in srgb,var(--warning) 14%,var(--card));border:1px solid color-mix(in srgb,var(--warning) 30%,transparent);"><div class="small muted">${t('bud_pp_cash')}</div><div class="mono" style="font-size:18px;font-weight:800;color:var(--warning);">€${perPersonCash.toLocaleString()}</div></div>
     </div>
+    ${paidBlock}
     <div class="small muted" style="margin-top:8px;">
       ${isHe() ? `סה״כ לקבוצה (${b.guests} מטיילים): <strong class="mono">€${(perPersonTotal*b.guests).toLocaleString()}</strong> · מבוסס ${cashNights} בקתות מזומן + אמיטג׳ס באשראי.` : `Full crew (${b.guests} guests): <strong class="mono">€${(perPersonTotal*b.guests).toLocaleString()}</strong> total · Assumes ${cashNights} cash-only huts + Amitges card OK.`}
     </div>
