@@ -6,6 +6,7 @@ window.PORTFOLIO_META = {
   photoBaseUrl: "https://52frames.com/photographer/30987/photo/",
   instagramUrl: "https://instagram.com/doron_stein",
   instagramHandle: "@doron_stein",
+  facebookUrl: "https://www.facebook.com/share/1FfcPA9MVn/",
   followers: 57,
   following: 37,
   updatedIso: "2026-12-27",
