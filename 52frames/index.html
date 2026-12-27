@@ -19,7 +19,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,800;1,500;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=2" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
 
@@ -286,7 +286,13 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="data.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<div class="update-banner" id="updateBanner" hidden role="status" aria-live="polite">
+  <span data-i18n="updateAvailable">יש גרסה חדשה של האתר</span>
+  <button class="ub-refresh" id="updateRefreshBtn" type="button" data-i18n="updateRefresh">רענון</button>
+  <button class="ub-close" id="updateCloseBtn" type="button" aria-label="סגירה">×</button>
+</div>
+
+<script src="data.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

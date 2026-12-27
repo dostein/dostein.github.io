@@ -1,6 +1,7 @@
 (function () {
   "use strict";
 
+  var APP_VERSION = "2026.12.27.4";
   var META = window.PORTFOLIO_META;
   var DATA = window.PORTFOLIO_DATA;
   var TOTAL = DATA.length;
@@ -23,6 +24,9 @@
       shareBtn: "שיתוף",
       shareAria: "העתקת קישור לעמוד",
       shareCopied: "הקישור הועתק! אפשר לשלוח לחברים",
+      updateAvailable: "יש גרסה חדשה של האתר",
+      updateRefresh: "רענון",
+      updateCloseAria: "סגירת ההודעה",
       themeAria: "החלפת מצב בהיר/כהה",
       heroWho: "דורון שטיין · נתניה, ישראל · חבר ב־52Frames מאז ינואר 2024",
       heroTitle: "שלוש שנים בפריימים",
@@ -140,6 +144,9 @@
       shareBtn: "Share",
       shareAria: "Copy link to this page",
       shareCopied: "Link copied! Ready to share with friends",
+      updateAvailable: "A new version of this page is available",
+      updateRefresh: "Refresh",
+      updateCloseAria: "Dismiss notification",
       themeAria: "Toggle light or dark theme",
       heroWho: "Doron Stein · Netanya, Israel · 52Frames member since Jan 2024",
       heroTitle: "Three Years in Frames",
@@ -790,7 +797,44 @@
   document.getElementById("langHe").addEventListener("click", function () { applyLanguage("he", true); });
   document.getElementById("langEn").addEventListener("click", function () { applyLanguage("en", true); });
 
+  /* ---------- update checker ---------- */
+  var updateBanner = document.getElementById("updateBanner");
+  var updateRefreshBtn = document.getElementById("updateRefreshBtn");
+  var updateCloseBtn = document.getElementById("updateCloseBtn");
+  var latestDetectedVersion = null;
+  var updateDismissed = false;
+
+  function checkForUpdate() {
+    if (updateDismissed || !window.fetch) return;
+    fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (info) {
+        if (!info || !info.version || info.version === APP_VERSION) return;
+        latestDetectedVersion = info.version;
+        updateCloseBtn.setAttribute("aria-label", t.updateCloseAria);
+        updateBanner.hidden = false;
+      })
+      .catch(function () {});
+  }
+
+  updateRefreshBtn.addEventListener("click", function () {
+    var url = new URL(window.location.href);
+    url.searchParams.set("v", latestDetectedVersion || String(Date.now()));
+    window.location.replace(url.toString());
+  });
+
+  updateCloseBtn.addEventListener("click", function () {
+    updateDismissed = true;
+    updateBanner.hidden = true;
+  });
+
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkForUpdate();
+  });
+
   /* ---------- init ---------- */
   applyLanguage(lang, false);
   runCountUp();
+  setTimeout(checkForUpdate, 3000);
+  setInterval(checkForUpdate, 5 * 60 * 1000);
 })();

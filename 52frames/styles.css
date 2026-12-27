@@ -1750,6 +1750,72 @@ footer a:hover {
   transform: translateX(-50%) translateY(0);
 }
 
+/* ---------- update banner ---------- */
+.update-banner {
+  position: fixed;
+  bottom: max(20px, env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 125;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 28px);
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 14px 10px 18px;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.update-banner[hidden] {
+  display: none;
+}
+
+.update-banner .ub-refresh {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 6px 14px;
+  border-radius: 999px;
+  min-height: 32px;
+  white-space: nowrap;
+}
+
+:root[data-theme="dark"] .update-banner .ub-refresh {
+  color: #211702;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .update-banner .ub-refresh {
+    color: #211702;
+  }
+}
+
+.update-banner .ub-close {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.update-banner .ub-close:hover {
+  opacity: 1;
+}
+
 /* ---------- responsive ---------- */
 @media (max-width: 860px) {
   .grid {
