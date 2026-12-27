@@ -720,6 +720,62 @@ html[dir="rtl"] .year-card dd {
 }
 
 /* ---------- streak ---------- */
+.streak-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+.streak-head .lead {
+  margin-bottom: 0;
+}
+
+.view-switch {
+  display: inline-flex;
+  align-items: center;
+  background: var(--card2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.view-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 7px 14px;
+  border-radius: 999px;
+  min-height: 36px;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.view-btn:hover {
+  color: var(--ink);
+}
+
+.view-btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.view-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: currentColor;
+  flex: none;
+}
+
 .streak-card {
   background: var(--card);
   border: 1px solid var(--line);
@@ -776,12 +832,15 @@ html[dir="rtl"] .year-card dd {
   font-size: 0.8rem;
   font-weight: 600;
   color: #fff;
+  position: relative;
+  overflow: hidden;
   transition: transform 0.14s ease, box-shadow 0.14s ease;
 }
 
 .cell:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.24);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+  z-index: 3;
 }
 
 .cell.y2024 {
@@ -794,6 +853,32 @@ html[dir="rtl"] .year-card dd {
 
 .cell.y2026 {
   background: var(--y2026);
+}
+
+.cell.thumb {
+  background: var(--bg2);
+}
+
+.cell.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.cell.thumb .wk-badge {
+  position: absolute;
+  bottom: 3px;
+  inset-inline-end: 3px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 600;
+  line-height: 1;
+  color: #fff;
+  background: rgba(14, 15, 19, 0.72);
+  padding: 2px 4px;
+  border-radius: 4px;
+  pointer-events: none;
 }
 
 .cell.pending-submitted {
@@ -1862,6 +1947,10 @@ footer a:hover {
   .ycells {
     grid-template-columns: repeat(7, 1fr);
     gap: 7px;
+  }
+  .streak-card.thumbs-mode .ycells {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 5px;
   }
   .cell {
     font-size: 0.86rem;

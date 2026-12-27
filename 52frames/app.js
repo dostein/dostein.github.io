@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "2026.12.27.4";
+  var APP_VERSION = "2026.12.27.5";
   var META = window.PORTFOLIO_META;
   var DATA = window.PORTFOLIO_DATA;
   var TOTAL = DATA.length;
@@ -64,7 +64,10 @@
       },
       yearsNote: 'הצפיות הן סכום שדה הצפיות (<span class="en" dir="ltr">num_views</span>) ש־52Frames שומר לכל תמונה שפורסמה, נכון ל־27 בדצמבר 2026: <strong>2,966 צפיות</strong> על 155 התמונות שפורסמו. <span class="en" dir="ltr">Hourglass</span> טרם פורסמה ולכן אינה נכללת.',
       streakTitle: "רצף שלא נשבר",
-      streakLead: "כל משבצת היא שבוע. מאה חמישים ושש משבצות מלאות ברצף, מהשבוע הראשון של 2024 ועד האחרון של 2026. לחצו על משבצת כדי לקפוץ אליה במסע.",
+      streakLead: "כל משבצת היא שבוע — כל 156 השבועות של 2024–2026 במבט אחד. לחצו על כל תמונה או מספר כדי לקפוץ ישר אליה במסע.",
+      streakViewAria: "מצב תצוגת הרצף",
+      streakModeThumbs: "תמונות ממוזערות",
+      streakModeNums: "מספרי שבועות",
       streakYearDone: "52 מתוך 52",
       streakCellLabel: function (y, w, title, pending) {
         return y + " שבוע " + w + ", " + title + (pending ? ", הוגשה וממתינה לפרסום" : "");
@@ -184,7 +187,10 @@
       },
       yearsNote: 'Views are the sum of <span class="en">num_views</span> recorded by 52Frames for each published photo as of Dec 27, 2026: <strong>2,966 total views</strong> across 155 published photos (<span class="en">Hourglass</span> not yet published).',
       streakTitle: "An Unbroken Streak",
-      streakLead: "Every tile is a week. One hundred and fifty-six consecutive weeks filled from Week 1 of 2024 through Week 52 of 2026. Click any tile to jump straight to it in the Journey.",
+      streakLead: "Every tile is a week — all 156 frames across 2024–2026 at a glance. Click any thumbnail or week number to jump straight to it in the Journey.",
+      streakViewAria: "Streak view mode",
+      streakModeThumbs: "Thumbnails",
+      streakModeNums: "Week numbers",
       streakYearDone: "52 of 52",
       streakCellLabel: function (y, w, title, pending) {
         return y + " Week " + w + ", " + title + (pending ? ", submitted and awaiting publication" : "");
@@ -412,7 +418,25 @@
 
   /* ---------- streak ---------- */
   var streakCard = document.getElementById("streakCard");
+  var streakViewSwitch = document.getElementById("streakViewSwitch");
+  var streakModeThumbs = document.getElementById("streakModeThumbs");
+  var streakModeNums = document.getElementById("streakModeNums");
+  var streakMode = "thumbs";
+  try {
+    var savedStreakMode = localStorage.getItem("52frames_streak_mode");
+    if (savedStreakMode === "numbers" || savedStreakMode === "thumbs") streakMode = savedStreakMode;
+  } catch (e) {}
+
+  function syncStreakButtons() {
+    var isThumbs = streakMode === "thumbs";
+    streakModeThumbs.setAttribute("aria-pressed", isThumbs ? "true" : "false");
+    streakModeNums.setAttribute("aria-pressed", isThumbs ? "false" : "true");
+    streakCard.classList.toggle("thumbs-mode", isThumbs);
+  }
+
   function renderStreak() {
+    syncStreakButtons();
+    var isThumbs = streakMode === "thumbs";
     var html = "";
     [2024, 2025, 2026].forEach(function (year) {
       html += '<div class="ygroup"><div class="ylabel" style="--yc:' + YEAR_COLOR[year] + '">'
@@ -421,15 +445,34 @@
         + '</div><div class="ycells">';
       DATA.forEach(function (item, idx) {
         if (item[0] !== year) return;
-        var label = t.streakCellLabel(year, item[1], item[3], isPending(item));
-        html += '<button type="button" class="cell y' + year + (isPending(item) ? " pending-submitted" : "")
-          + '" data-idx="' + idx + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">'
-          + item[1] + '</button>';
+        var pending = isPending(item);
+        var label = t.streakCellLabel(year, item[1], item[3], pending);
+        if (isThumbs && !pending) {
+          html += '<button type="button" class="cell thumb y' + year + '"'
+            + ' data-idx="' + idx + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">'
+            + '<img src="' + imgSrc(item) + '" alt="" loading="lazy" decoding="async" />'
+            + '<span class="wk-badge" aria-hidden="true">' + item[1] + '</span>'
+            + '</button>';
+        } else {
+          html += '<button type="button" class="cell y' + year + (pending ? " pending-submitted" : "")
+            + '" data-idx="' + idx + '" aria-label="' + esc(label) + '" title="' + esc(label) + '">'
+            + item[1] + '</button>';
+        }
       });
       html += "</div></div>";
     });
     streakCard.innerHTML = html;
   }
+
+  streakViewSwitch.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-streak-mode]");
+    if (!btn) return;
+    var nextMode = btn.getAttribute("data-streak-mode");
+    if (nextMode === streakMode) return;
+    streakMode = nextMode;
+    try { localStorage.setItem("52frames_streak_mode", streakMode); } catch (err) {}
+    renderStreak();
+  });
 
   /* ---------- podium ---------- */
   function renderPodium() {
@@ -767,6 +810,7 @@
     document.getElementById("bigRatio").setAttribute("aria-label", t.heroRatioAria);
     document.getElementById("progressTrack").setAttribute("aria-label", t.progAria);
     document.getElementById("statsSection").setAttribute("aria-label", t.statsAria);
+    streakViewSwitch.setAttribute("aria-label", t.streakViewAria);
     searchEl.placeholder = t.searchPlaceholder;
     searchEl.setAttribute("aria-label", t.searchAria);
     jPrev.setAttribute("aria-label", t.prevAria);
