@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "2026.12.27.5";
+  var APP_VERSION = "2026.12.27.6";
   var META = window.PORTFOLIO_META;
   var DATA = window.PORTFOLIO_DATA;
   var TOTAL = DATA.length;
@@ -12,9 +12,10 @@
   var I18N = {
     he: {
       dir: "rtl",
-      pageTitle: "הפורטפוליו של דורון שטיין ב־52Frames | 2024–2026",
+      pageTitle: "דורון שטיין · פורטפוליו 52Frames | 2024–2026",
       pageDesc: "שלוש שנים, 156 שבועות ברצף ב־52Frames — פורטפוליו הצילום של דורון שטיין מנתניה (2024–2026).",
       navAria: "ניווט בדף",
+      navBrand: "דורון שטיין <b>· 52Frames</b>",
       navYears: "שלוש השנים",
       navStreak: "הרצף",
       navPodium: "הכי מדוברות",
@@ -28,7 +29,8 @@
       updateRefresh: "רענון",
       updateCloseAria: "סגירת ההודעה",
       themeAria: "החלפת מצב בהיר/כהה",
-      heroWho: "דורון שטיין · נתניה, ישראל · חבר ב־52Frames מאז ינואר 2024",
+      heroName: "דורון שטיין",
+      heroWho: "נתניה, ישראל · חבר ב־52Frames מאז ינואר 2024",
       heroTitle: "שלוש שנים בפריימים",
       heroSub: 'מהפריים הראשון של 2024 ועד <span class="en" dir="ltr">Hourglass</span> שסוגרת את 2026: <strong>156 הגשות ברצף, בלי להחמיץ אף שבוע אחד</strong>, בשלוש שנים מלאות.',
       ctaProfile: "לפרופיל ב־52Frames",
@@ -138,6 +140,7 @@
       pageTitle: "Doron Stein · 52Frames Portfolio | 2024–2026",
       pageDesc: "Three full years, 156 consecutive weekly challenges on 52Frames — photography portfolio by Doron Stein (Netanya, Israel).",
       navAria: "Page navigation",
+      navBrand: "Doron Stein <b>· 52Frames</b>",
       navYears: "Years",
       navStreak: "Streak",
       navPodium: "Top 3",
@@ -151,7 +154,8 @@
       updateRefresh: "Refresh",
       updateCloseAria: "Dismiss notification",
       themeAria: "Toggle light or dark theme",
-      heroWho: "Doron Stein · Netanya, Israel · 52Frames member since Jan 2024",
+      heroName: "Doron Stein",
+      heroWho: "Netanya, Israel · 52Frames member since Jan 2024",
       heroTitle: "Three Years in Frames",
       heroSub: 'From the very first frame of 2024 to <span class="en">Hourglass</span> closing out 2026: <strong>156 consecutive weekly submissions, never missing a single week</strong> across three full years.',
       ctaProfile: "52Frames Profile",
