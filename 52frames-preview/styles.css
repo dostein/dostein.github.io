@@ -999,3 +999,12 @@ footer a:hover { text-decoration: underline; }
   .lb-stage { gap: 6px; }
   .lb-btn { width: 40px; height: 40px; }
 }
+
+.hs-hint { margin: 10px 0 0; font-size: 0.85rem; opacity: 0.75; line-height: 1.4; }
+.qr-panel { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 18px 0; }
+.qr-panel canvas { width: 160px; height: 160px; border-radius: 10px; background: #fff; }
+.qr-text { margin: 0; font-size: 0.9rem; opacity: 0.8; }
+/* stable lightbox layout: nav buttons & photo never move */
+.lb-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lb-story-wrap { height: 92px; overflow-y: auto; width: 100%; }
+#explorer { scroll-margin-top: 70px; }

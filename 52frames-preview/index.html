@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Heebo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,800;1,500;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=p3" />
+  <link rel="stylesheet" href="styles.css?v=p4" />
 </head>
 <body>
 
@@ -98,6 +98,7 @@
           </button>
         </div>
         <div class="hs-rail" id="hsRail" role="group"></div>
+        <p class="hs-hint" data-i18n="hsHint"></p>
       </div>
     </div>
 
@@ -288,6 +289,11 @@
           <span data-i18n="cardDownload">הורדת כרטיס PNG</span>
         </button>
       </div>
+      <div class="qr-panel">
+        <canvas id="qrCanvas" width="320" height="320" aria-label="QR"></canvas>
+        <p class="qr-text" data-i18n="qrText"></p>
+        <button class="cs-download" id="qrDownloadBtn" type="button"><span data-i18n="qrDownload"></span></button>
+      </div>
       <div class="cs-preview-wrap">
         <canvas class="cs-canvas" id="wrappedCanvas" width="1080" height="1350"></canvas>
       </div>
@@ -295,7 +301,7 @@
   </section>
 
   <!-- explorer -->
-  <section class="sec" id="explorer" data-reveal>
+  <section class="sec" id="explorer">
     <h2 data-i18n="explorerTitle"></h2>
     <p class="lead" data-i18n-html="explorerLead"></p>
     <div class="tools">
@@ -388,7 +394,8 @@
   <button class="ub-close" id="updateCloseBtn" type="button" aria-label="סגירה">×</button>
 </div>
 
-<script src="data.js?v=p3"></script>
-<script src="app.js?v=p3"></script>
+<script src="qr.js?v=p4"></script>
+<script src="data.js?v=p4"></script>
+<script src="app.js?v=p4"></script>
 </body>
 </html>

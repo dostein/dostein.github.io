@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "2026.12.28.preview3";
+  var APP_VERSION = "2026.12.28.preview4";
   var META = window.PORTFOLIO_META;
   var DATA = window.PORTFOLIO_DATA;
   var TOTAL = DATA.length;
@@ -104,6 +104,9 @@
       photoPending: "התמונה תופיע כאן אחרי הפרסום ב־52Frames",
       prev: "הקודם",
       next: "הבא",
+      qrText: "סרקו בטלפון כדי להגיע לאתר",
+      qrDownload: "הורדת קוד QR",
+      hsHint: "גלריית השיאים שלי: לחצו על אחד הריבועים כדי להחליף תמונה, או על התמונה הגדולה כדי לעבור לבאה.",
       play: "הפעלה",
       pause: "עצירה",
       playAria: "הפעלת המסע",
@@ -247,6 +250,9 @@
       photoPending: "Photo will appear here once published on 52Frames",
       prev: "Prev",
       next: "Next",
+      qrText: "Scan with your phone to open the site",
+      qrDownload: "Download QR code",
+      hsHint: "My highlights gallery: tap a square to switch photo, or tap the big photo for the next one.",
       play: "Play",
       pause: "Pause",
       playAria: "Play slideshow",
@@ -701,13 +707,19 @@
   jPrev.addEventListener("click", function () { stopPlay(); showIdx(cur - 1, true); });
   jNext.addEventListener("click", function () { stopPlay(); showIdx(cur + 1, true); });
   jSlider.addEventListener("input", function () { stopPlay(); showIdx(parseInt(jSlider.value, 10) - 1, false); });
-  jPlay.addEventListener("click", function () { timer ? stopPlay() : startPlay(); });
+  jPlay.addEventListener("click", function () {
+    if (timer) { stopPlay(); return; }
+    startPlay();
+    var r = jPhotoBtn.getBoundingClientRect();
+    if (r.top < 70 || r.bottom > window.innerHeight - 10) jPhotoBtn.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+  });
   streakCard.addEventListener("click", function (e) {
     var btn = e.target.closest(".cell");
     if (!btn) return;
     stopPlay();
-    showIdx(parseInt(btn.getAttribute("data-idx"), 10), true);
-    document.getElementById("journey").scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+    var ix = parseInt(btn.getAttribute("data-idx"), 10);
+    showIdx(ix, false);
+    lbOpen(ix, btn);
   });
 
   /* ---------- shareable wrapped card PNG studio ---------- */
@@ -812,10 +824,32 @@
       // Footer URL
       ctx.fillStyle = "rgba(244,241,234,0.55)";
       ctx.font = '500 24px "IBM Plex Mono", monospace';
-      ctx.fillText("dostein.github.io/52frames", W / 2, 1285);
+      ctx.textAlign = "left";
+      ctx.fillText("dostein.github.io/52frames", 68, 1285);
+      drawQR(ctx, W - 68 - 140, 1196, 140, "#111", "#fff", 10);
+      ctx.textAlign = "center";
     };
     img.src = imgSrc(item);
   }
+
+
+  /* ---------- QR code ---------- */
+  var SITE_URL = "https://dostein.github.io/52frames/";
+  function qrModules() { var q = qrcode(0, "M"); q.addData(SITE_URL); q.make(); return q; }
+  function drawQR(ctx, x, y, size, dark, light, pad) {
+    var q = qrModules(), n = q.getModuleCount(), cell = (size - pad * 2) / n;
+    ctx.fillStyle = light; ctx.fillRect(x, y, size, size);
+    ctx.fillStyle = dark;
+    for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect(x + pad + c * cell, y + pad + r * cell, Math.ceil(cell), Math.ceil(cell));
+  }
+  var qrCanvas = document.getElementById("qrCanvas");
+  drawQR(qrCanvas.getContext("2d"), 0, 0, 320, "#111", "#fff", 16);
+  document.getElementById("qrDownloadBtn").addEventListener("click", function () {
+    var big = document.createElement("canvas"); big.width = big.height = 1024;
+    drawQR(big.getContext("2d"), 0, 0, 1024, "#111", "#fff", 48);
+    var a = document.createElement("a"); a.download = "doron-stein-52frames-qr.png"; a.href = big.toDataURL("image/png");
+    document.body.appendChild(a); a.click(); a.remove();
+  });
 
   csPicker.addEventListener("click", function (e) {
     var btn = e.target.closest("[data-card-idx]");
