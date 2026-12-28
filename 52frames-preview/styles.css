@@ -222,21 +222,21 @@ html[lang="en"] .brand { font-family: var(--font-en-serif); font-weight: 700; }
 }
 .hero-mist {
   position: absolute;
-  inset: -40px;
+  inset: -44px;
   background-size: cover;
   background-position: center;
-  filter: blur(42px) saturate(1.45) brightness(0.42);
-  transform: scale(1.12);
-  opacity: 0.72;
+  filter: blur(44px) saturate(1.75) brightness(0.62);
+  transform: scale(1.14);
+  opacity: 0.88;
   transition: opacity 0.45s ease;
   pointer-events: none;
 }
-.hero-mist.fading { opacity: 0.15; }
+.hero-mist.fading { opacity: 0.22; }
 .hero::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(900px 500px at 78% 20%, rgba(20, 21, 26, 0.25), rgba(14, 15, 20, 0.86) 72%);
+  background: radial-gradient(920px 520px at 78% 24%, rgba(20, 21, 26, 0.18), rgba(14, 15, 20, 0.72) 76%);
   pointer-events: none;
 }
 .hero .wrap { position: relative; z-index: 2; }
@@ -692,20 +692,21 @@ html[dir="rtl"] .pod .comments { text-align: right; }
 }
 .j-mist {
   position: absolute;
-  inset: -32px;
+  inset: -40px;
   background-size: cover;
   background-position: center;
-  filter: blur(36px) saturate(1.4) brightness(0.36);
-  transform: scale(1.12);
-  opacity: 0.8;
-  transition: opacity 0.4s ease;
+  filter: blur(42px) saturate(1.9) brightness(0.72);
+  transform: scale(1.16);
+  opacity: 0.94;
+  transition: opacity 0.35s ease;
   pointer-events: none;
 }
+.j-mist.fading { opacity: 0.25; }
 .j-stage::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(155deg, rgba(16, 17, 22, 0.62), rgba(16, 17, 22, 0.86));
+  background: linear-gradient(125deg, rgba(14, 15, 20, 0.64) 0%, rgba(14, 15, 20, 0.32) 55%, rgba(14, 15, 20, 0.46) 100%);
   pointer-events: none;
 }
 .j-text, .j-photo-wrap { position: relative; z-index: 2; min-width: 0; }

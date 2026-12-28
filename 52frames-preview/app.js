@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "2026.12.28.preview1";
+  var APP_VERSION = "2026.12.28.preview2";
   var META = window.PORTFOLIO_META;
   var DATA = window.PORTFOLIO_DATA;
   var TOTAL = DATA.length;
@@ -653,7 +653,15 @@
       jLink.href = BASE + item[4];
       jPhotoBtn.hidden = false; jPhotoPending.hidden = true;
       jPhoto.src = src;
-      jMist.style.backgroundImage = 'url("' + src + '")';
+      if (animate && !reduced) {
+        jMist.classList.add("fading");
+        setTimeout(function () {
+          jMist.style.backgroundImage = 'url("' + src + '")';
+          jMist.classList.remove("fading");
+        }, 110);
+      } else {
+        jMist.style.backgroundImage = 'url("' + src + '")';
+      }
       var lbl = t.zoomAria(item[3], item[0], item[1]);
       jPhoto.alt = lbl;
       jPhotoBtn.setAttribute("aria-label", lbl);
