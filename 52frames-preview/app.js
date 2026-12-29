@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "2026.12.29.preview5";
+  var APP_VERSION = "2026.12.29.preview6";
   var META = window.PORTFOLIO_META;
   var DATA = window.PORTFOLIO_DATA;
   var TOTAL = DATA.length;
@@ -790,7 +790,12 @@
       ctx.arcTo(px, py, px + pw, py, r);
       ctx.closePath();
       ctx.clip();
-      var scale = Math.max(pw / img.width, ph / img.height);
+      var cover = Math.max(pw / img.width, ph / img.height);
+      ctx.save();
+      ctx.filter = "blur(28px) brightness(0.55)";
+      ctx.drawImage(img, px + (pw - img.width * cover) / 2, py + (ph - img.height * cover) / 2, img.width * cover, img.height * cover);
+      ctx.restore();
+      var scale = Math.min(pw / img.width, ph / img.height);
       var dw = img.width * scale, dh = img.height * scale;
       ctx.drawImage(img, px + (pw - dw) / 2, py + (ph - dh) / 2, dw, dh);
       ctx.restore();
