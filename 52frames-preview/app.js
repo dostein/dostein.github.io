@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var APP_VERSION = "2026.12.28.preview4";
+  var APP_VERSION = "2026.12.29.preview5";
   var META = window.PORTFOLIO_META;
   var DATA = window.PORTFOLIO_DATA;
   var TOTAL = DATA.length;
@@ -626,8 +626,28 @@
   var jPhotoBtn = document.getElementById("jPhotoBtn");
   var jPhotoPending = document.getElementById("jPhotoPending");
 
+  var jYears = document.getElementById("jYears");
+  [2024, 2025, 2026].forEach(function (y) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "j-year"; b.setAttribute("data-y", y); b.textContent = y;
+    b.style.setProperty("--yc", YEAR_COLOR[y]);
+    jYears.appendChild(b);
+  });
+  jYears.addEventListener("click", function (e) {
+    var b = e.target.closest(".j-year"); if (!b) return;
+    var y = parseInt(b.getAttribute("data-y"), 10);
+    var first = DATA.findIndex(function (r) { return r[0] === y; });
+    if (first >= 0) { stopPlay(); showIdx(first, true); }
+  });
+  function syncYearBtns() {
+    jYears.querySelectorAll(".j-year").forEach(function (b) {
+      b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-y"), 10) === DATA[cur][0] ? "true" : "false");
+    });
+  }
+
   function showIdx(idx, animate) {
     cur = Math.max(0, Math.min(TOTAL - 1, idx));
+    syncYearBtns();
     var item = DATA[cur];
     jBox.style.setProperty("--qc", YEAR_COLOR[item[0]]);
     jGhost.textContent = pad(item[1]);

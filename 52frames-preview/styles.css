@@ -1008,3 +1008,8 @@ footer a:hover { text-decoration: underline; }
 .lb-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb-story-wrap { height: 92px; overflow-y: auto; width: 100%; }
 #explorer { scroll-margin-top: 70px; }
+
+.j-years { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
+.j-year { font-family: var(--font-mono); font-weight: 600; font-size: 0.9rem; padding: 6px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card2); color: inherit; cursor: pointer; direction: ltr; }
+.j-year:hover { border-color: var(--yc); }
+.j-year[aria-pressed="true"] { background: var(--yc); border-color: var(--yc); color: #fff; }
